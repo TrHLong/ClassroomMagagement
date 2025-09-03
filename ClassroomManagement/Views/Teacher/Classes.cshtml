@@ -1,0 +1,56 @@
+@model IEnumerable<Domain.CM.Entities.Class>
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+<div class="page-header">
+    <h2>Lớp học của tôi</h2>
+    <a class="btn btn-primary" asp-action="CreateClass">Thêm lớp</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Tên lớp</th>
+                    <th>Lịch học</th>
+                    <th>Học kỳ</th>
+                    <th>Địa điểm</th>
+                    <th>Sĩ số</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Schedule</td>
+                        <td>@item.Semester</td>
+                        <td>@(string.IsNullOrEmpty(item.Location) ? "Chưa có" : item.Location)</td>
+                        <td>@item.ClassStudents.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved)/@item.MaxStudents</td>
+                        <td class="text-end table-actions">
+                            <a class="btn btn-sm btn-info" asp-action="Students" asp-route-classId="@item.Id">Học viên</a>
+                            <a class="btn btn-sm btn-success" asp-action="Sessions" asp-route-classId="@item.Id">Buổi học</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có lớp học</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

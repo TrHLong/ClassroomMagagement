@@ -1,0 +1,185 @@
+@{
+    ViewData["Title"] = "Báo cáo hệ thống";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Báo cáo hệ thống</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thống kê tổng quan -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng người dùng</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalUsers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Học viên</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalStudents</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-graduate fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Giáo viên</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalTeachers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chalkboard-teacher fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Lớp học</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalClasses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Biểu đồ phân bố người dùng -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Phân bố người dùng</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="userDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê theo thời gian -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thống kê theo thời gian</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Người dùng mới trong tháng
+                            <span class="badge badge-primary badge-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Lớp học mới trong tháng
+                            <span class="badge badge-success badge-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Đăng ký chờ duyệt
+                            <span class="badge badge-warning badge-pill">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Báo cáo chi tiết -->
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Báo cáo chi tiết</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Quản lý người dùng</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Tổng số tài khoản: @ViewBag.TotalUsers</li>
+                                <li><i class="fas fa-check text-success"></i> Học viên: @ViewBag.TotalStudents</li>
+                                <li><i class="fas fa-check text-success"></i> Giáo viên: @ViewBag.TotalTeachers</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Quản lý lớp học</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Tổng số lớp: @ViewBag.TotalClasses</li>
+                                <li><i class="fas fa-info text-info"></i> Lớp đang hoạt động: @ViewBag.TotalClasses</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Biểu đồ phân bố người dùng
+            var ctx = document.getElementById('userDistributionChart').getContext('2d');
+            var userChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Học viên', 'Giáo viên'],
+                    datasets: [{
+                        data: [@ViewBag.TotalStudents, @ViewBag.TotalTeachers],
+                        backgroundColor: [
+                            '#1cc88a',
+                            '#36b9cc'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
+

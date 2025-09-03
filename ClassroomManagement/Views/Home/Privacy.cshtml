@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Chính sách & Nguyên tắc";
+}
+<link rel="stylesheet" href="~/css/home/privacy.css" asp-append-version="true" />
+
+<section class="privacy-hero">
+    <div class="container">
+        <h2>@ViewData["Title"]</h2>
+        <p>Bảo vệ dữ liệu và duy trì môi trường học tập là ưu tiên hàng đầu.</p>
+    </div>
+ </section>
+
+<div class="container privacy-wrap">
+    <div class="privacy-grid">
+        <div>
+            <div class="privacy-card mb-3">
+                <h4>Mục tiêu hệ thống</h4>
+                <p>Ứng dụng hỗ trợ giáo viên dạy thêm quản lý lớp, điểm danh, giao bài – tạo kênh thông tin minh bạch giữa giáo viên và học viên.</p>
+            </div>
+            <div class="privacy-card mb-3">
+                <h4>Bảo mật thông tin</h4>
+                <ul>
+                    <li>Mật khẩu được băm trước khi lưu trữ.</li>
+                    <li>Xác thực email để kích hoạt tài khoản (token 12 giờ).</li>
+                    <li>Tự động xóa tài khoản chưa xác nhận để chống spam.</li>
+                </ul>
+            </div>
+            <div class="privacy-card mb-3">
+                <h4>Quy tắc sử dụng</h4>
+                <ul>
+                    <li>Không spam, không tạo nhiều tài khoản ảo.</li>
+                    <li>Tài liệu/bài nộp tuân thủ pháp luật và bản quyền.</li>
+                    <li>Giáo viên có quyền duyệt/loại học viên khi cần.</li>
+                </ul>
+            </div>
+            <div class="privacy-card">
+                <h4>Thu thập và sử dụng dữ liệu</h4>
+                <ul>
+                    <li>Chỉ thu thập dữ liệu cần thiết phục vụ học tập và quản lý.</li>
+                    <li>Không chia sẻ dữ liệu với bên thứ ba nếu không có sự đồng ý.</li>
+                    <li>Người dùng có quyền yêu cầu cập nhật hoặc xóa dữ liệu cá nhân.</li>
+                </ul>
+            </div>
+        </div>
+        <aside>
+            <div class="privacy-illustration">
+                <img src="https://images.unsplash.com/photo-1516387938699-a93567ec168e?q=80&w=1600&auto=format&fit=crop" alt="Education Illustration" />
+            </div>
+            <div class="privacy-card mt-3">
+                <h5>Liên hệ</h5>
+                <p>Email hỗ trợ: support@classroom.local</p>
+                <p>Phiên bản: 1.0.0</p>
+            </div>
+        </aside>
+    </div>
+</div>

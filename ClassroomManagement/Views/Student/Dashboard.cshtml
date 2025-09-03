@@ -1,0 +1,254 @@
+@{
+    ViewData["Title"] = "Dashboard Học viên";
+    var user = ViewBag.User as Application.CM.DTOs.UserDto;
+    var enrolledClasses = ViewBag.EnrolledClasses as IEnumerable<Domain.CM.Entities.ClassStudent>;
+    var upcomingSessions = ViewBag.UpcomingSessions as IEnumerable<Domain.CM.Entities.Session>;
+    var recentAnnouncements = ViewBag.RecentAnnouncements as IEnumerable<Domain.CM.Entities.Announcement>;
+    var pendingAssignments = ViewBag.PendingAssignments as IEnumerable<Domain.CM.Entities.Assignment>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Dashboard Học viên</h1>
+            <p class="text-muted">Xin chào, @user?.Name!</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thống kê nhanh -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Lớp đã đăng ký</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(enrolledClasses?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Buổi học sắp tới</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(upcomingSessions?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Bài tập chưa nộp</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(pendingAssignments?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tasks fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Thông báo mới</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(recentAnnouncements?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bell fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Lớp học của tôi -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Lớp học của tôi</h6>
+                    <a href="@Url.Action("AvailableClasses", "Student")" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Đăng ký lớp mới
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (enrolledClasses != null && enrolledClasses.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Tên lớp</th>
+                                        <th>Lịch học</th>
+                                        <th>Giáo viên</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var classStudent in enrolledClasses)
+                                    {
+                                        <tr>
+                                            <td>@classStudent.Class.Name</td>
+                                            <td>@classStudent.Class.Schedule</td>
+                                            <td>@classStudent.Class.Teacher.Name</td>
+                                            <td>
+                                                <a href="@Url.Action("ClassDetails", "Student", new { classId = classStudent.ClassId })" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> Chi tiết
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-graduation-cap fa-3x mb-3"></i>
+                            <p>Bạn chưa đăng ký lớp học nào</p>
+                            <a href="@Url.Action("AvailableClasses", "Student")" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Đăng ký lớp ngay
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông báo gần đây -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông báo gần đây</h6>
+                </div>
+                <div class="card-body">
+                    @if (recentAnnouncements != null && recentAnnouncements.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var announcement in recentAnnouncements.Take(5))
+                            {
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">@announcement.Title</h6>
+                                    <p class="mb-1 text-muted">@announcement.Content.Substring(0, Math.Min(50, announcement.Content.Length))...</p>
+                                    <small class="text-muted">@announcement.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-bell fa-3x mb-3"></i>
+                            <p>Chưa có thông báo nào</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Hành động nhanh -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Hành động nhanh</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("AvailableClasses", "Student")" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Đăng ký lớp mới
+                        </a>
+                        <a href="@Url.Action("MyClasses", "Student")" class="btn btn-info">
+                            <i class="fas fa-list"></i> Lớp của tôi
+                        </a>
+                        <a href="@Url.Action("Assignments", "Student")" class="btn btn-warning">
+                            <i class="fas fa-tasks"></i> Bài tập
+                        </a>
+                        <a href="@Url.Action("Schedule", "Student")" class="btn btn-success">
+                            <i class="fas fa-calendar"></i> Lịch học
+                        </a>
+                        <a href="@Url.Action("Calendar", "Student")" class="btn btn-warning">
+                            <i class="fas fa-calendar-alt"></i> Calendar
+                        </a>
+                        <a href="@Url.Action("AttendanceDetails", "Student", new { classId = 0 })" class="btn btn-info">
+                            <i class="fas fa-clipboard-check"></i> Chuyên cần
+                        </a>
+                        <a href="@Url.Action("MyAttendance", "Student")" class="btn btn-secondary">
+                            <i class="fas fa-user-check"></i> Điểm danh
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buổi học sắp tới -->
+    @if (upcomingSessions != null && upcomingSessions.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Buổi học sắp tới</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Lớp</th>
+                                        <th>Chủ đề</th>
+                                        <th>Ngày học</th>
+                                        <th>Giáo viên</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var session in upcomingSessions.Take(5))
+                                    {
+                                        <tr>
+                                            <td>@session.Class.Name</td>
+                                            <td>@session.Topic</td>
+                                            <td>@session.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@session.Class.Teacher.Name</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Có thể thêm JavaScript để load dữ liệu real-time
+        });
+    </script>
+}

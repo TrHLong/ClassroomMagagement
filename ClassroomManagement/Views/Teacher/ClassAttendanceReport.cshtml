@@ -1,0 +1,129 @@
+@model Application.CM.DTOs.ClassAttendanceReportDto
+@{
+    var report = ViewBag.Report as ClassAttendanceReportDto;
+}
+
+@if (report != null)
+{
+    <div class="row">
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info"><i class="fas fa-users"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Tổng học viên</span>
+                    <span class="info-box-number">@report.TotalStudents</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-success"><i class="fas fa-calendar-check"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Tổng buổi học</span>
+                    <span class="info-box-number">@report.TotalSessions</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning"><i class="fas fa-percentage"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Tỷ lệ đi học TB</span>
+                    <span class="info-box-number">@report.ClassAverageAttendance.ToString("F1")%</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-primary"><i class="fas fa-calendar"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Kỳ học</span>
+                    <span class="info-box-number">@report.Semester</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Học viên</th>
+                    <th>Buổi học</th>
+                    <th>Có mặt</th>
+                    <th>Đi muộn</th>
+                    <th>Vắng</th>
+                    <th>Tỷ lệ đi học</th>
+                    <th>Đánh giá</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < report.StudentReports.Count; i++)
+                {
+                    var student = report.StudentReports[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@student.StudentName</td>
+                        <td>
+                            <span class="badge badge-info">@student.TotalSessions</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-success">@student.PresentCount</span>
+                        </td>
+                        <td>
+                            @if (student.LateCount > 0)
+                            {
+                                <span class="badge badge-warning">@student.LateCount</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">0</span>
+                            }
+                        </td>
+                        <td>
+                            @if (student.AbsentCount > 0)
+                            {
+                                <span class="badge badge-danger">@student.AbsentCount</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">0</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge badge-primary">@student.AttendanceRate.ToString("F1")%</span>
+                        </td>
+                        <td>
+                            @{
+                                var gradeClass = student.AttendanceGrade switch
+                                {
+                                    "A" => "badge-success",
+                                    "B" => "badge-info",
+                                    "C" => "badge-warning",
+                                    "D" => "badge-danger",
+                                    _ => "badge-secondary"
+                                };
+                            }
+                            <span class="badge @gradeClass">@student.AttendanceGrade</span>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("StudentAttendanceReport", new { studentId = student.StudentId, classId = report.ClassId, semester = report.Semester })" 
+                               class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> Không có dữ liệu báo cáo cho kỳ học này.
+    </div>
+}
+

@@ -1,0 +1,42 @@
+@{
+    var session = ViewBag.Session as Domain.CM.Entities.Session;
+    var students = ViewBag.Students as List<Domain.CM.Entities.ClassStudent>;
+    var attendances = ViewBag.Attendances as IEnumerable<Domain.CM.Entities.Attendance>;
+}
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Điểm danh - @session?.Topic (@session?.Date.ToString("dd/MM/yyyy HH:mm"))</h2>
+<form asp-action="SaveAttendance" method="post" class="card p-3">
+    <input type="hidden" name="sessionId" value="@session?.Id" />
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Họ tên</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var cs in students ?? new())
+            {
+                var att = attendances?.FirstOrDefault(a => a.StudentId == cs.StudentId);
+                <tr>
+                    <td>@cs.Student.Name</td>
+                    <td>
+                        <select class="form-select" name="attendanceData[@cs.StudentId]">
+                            <option value="0" selected="@(att?.Status == Domain.CM.Entities.AttendanceStatus.Present)">Có mặt</option>
+                            <option value="1" selected="@(att?.Status == Domain.CM.Entities.AttendanceStatus.Late)">Trễ</option>
+                            <option value="2" selected="@(att?.Status == Domain.CM.Entities.AttendanceStatus.Absent)">Vắng</option>
+                        </select>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary" type="submit">Lưu điểm danh</button>
+    <a class="btn btn-secondary" asp-action="Sessions" asp-route-classId="@session?.ClassId">Quay lại</a>
+</form>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

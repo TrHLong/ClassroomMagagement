@@ -1,0 +1,354 @@
+@model IEnumerable<Domain.CM.Entities.Session>
+
+@{
+    ViewData["Title"] = "Lịch học";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Lịch học</h1>
+        </div>
+    </div>
+
+    <!-- Thống kê lịch học -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng buổi học</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count()</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Sắp tới</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(s => s.Date > DateTime.UtcNow)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Hôm nay</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(s => s.Date.Date == DateTime.Today)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Đã qua</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(s => s.Date < DateTime.UtcNow)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-history fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Bộ lọc</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="classFilter">Lớp học</label>
+                                <select id="classFilter" class="form-control">
+                                    <option value="">Tất cả lớp</option>
+                                    @foreach (var classGroup in Model.GroupBy(s => s.Class.Name))
+                                    {
+                                        <option value="@classGroup.Key">@classGroup.Key</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="statusFilter">Trạng thái</label>
+                                <select id="statusFilter" class="form-control">
+                                    <option value="">Tất cả</option>
+                                    <option value="upcoming">Sắp tới</option>
+                                    <option value="today">Hôm nay</option>
+                                    <option value="past">Đã qua</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="dateFilter">Thời gian</label>
+                                <select id="dateFilter" class="form-control">
+                                    <option value="">Tất cả</option>
+                                    <option value="week">Tuần này</option>
+                                    <option value="month">Tháng này</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                                        <i class="fas fa-filter"></i> Áp dụng
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lịch học -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Lịch học</h6>
+                    <div>
+                        <a href="@Url.Action("Calendar", "Student")" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-calendar-alt"></i> Xem Calendar
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+    <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                                        <th>STT</th>
+                                        <th>Lớp học</th>
+                    <th>Chủ đề</th>
+                                        <th>Ngày học</th>
+                                        <th>Giáo viên</th>
+                                        <th>Địa điểm</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                                    @foreach (var session in Model.OrderBy(s => s.Date))
+                                    {
+                                        var isToday = session.Date.Date == DateTime.Today;
+                                        var isUpcoming = session.Date > DateTime.UtcNow;
+                                        var isPast = session.Date < DateTime.UtcNow;
+                                        
+                                        <tr class="session-item" data-class="@session.Class.Name" data-status="@(isUpcoming ? "upcoming" : isToday ? "today" : "past")" data-date="@session.Date.ToString("yyyy-MM-dd")">
+                                            <td>@(Model.ToList().IndexOf(session) + 1)</td>
+                                            <td>
+                                                <strong>@session.Class.Name</strong>
+                                                <br>
+                                                <small class="text-muted">@session.Class.Schedule</small>
+                                            </td>
+                                            <td>@session.Topic</td>
+                                            <td>
+                                                <strong>@session.Date.ToString("dd/MM/yyyy")</strong>
+                                                <br>
+                                                <small class="text-muted">@session.Date.ToString("HH:mm")</small>
+                                            </td>
+                                            <td>@session.Class.Teacher.Name</td>
+                                            <td>@(session.Class.Location ?? "Chưa cập nhật")</td>
+                                            <td>
+                                                @if (isToday)
+                                                {
+                                                    <span class="badge badge-info">
+                                                        <i class="fas fa-calendar-day"></i> Hôm nay
+                                                    </span>
+                                                }
+                                                else if (isUpcoming)
+                                                {
+                                                    <span class="badge badge-success">
+                                                        <i class="fas fa-clock"></i> Sắp tới
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-secondary">
+                                                        <i class="fas fa-history"></i> Đã qua
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="@Url.Action("ClassDetails", "Student", new { classId = session.ClassId })" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-eye"></i> Lớp
+                                                    </a>
+                                                    @if (isToday || isUpcoming)
+                                                    {
+                                                        <a href="@Url.Action("Calendar", "Student")" class="btn btn-sm btn-warning">
+                                                            <i class="fas fa-calendar"></i> Calendar
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-calendar fa-3x mb-3"></i>
+                            <p>Chưa có lịch học nào</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buổi học sắp tới -->
+    @if (Model.Any(s => s.Date > DateTime.UtcNow))
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Buổi học sắp tới</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var session in Model.Where(s => s.Date > DateTime.UtcNow).OrderBy(s => s.Date).Take(6))
+                            {
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="card border-left-success h-100">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                        @session.Class.Name
+                                                    </div>
+                                                    <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                                        @session.Topic
+                                                    </div>
+                                                    <div class="text-xs text-muted">
+                                                        @session.Date.ToString("dd/MM/yyyy HH:mm")
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <a href="@Url.Action("ClassDetails", "Student", new { classId = session.ClassId })" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye"></i> Xem lớp
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function applyFilters() {
+            var classFilter = $('#classFilter').val();
+            var statusFilter = $('#statusFilter').val();
+            var dateFilter = $('#dateFilter').val();
+            
+            $('.session-item').each(function() {
+                var item = $(this);
+                var show = true;
+                
+                // Lọc theo lớp
+                if (classFilter && item.data('class') !== classFilter) {
+                    show = false;
+                }
+                
+                // Lọc theo trạng thái
+                if (statusFilter && item.data('status') !== statusFilter) {
+                    show = false;
+                }
+                
+                // Lọc theo thời gian
+                if (dateFilter) {
+                    var itemDate = new Date(item.data('date'));
+                    var today = new Date();
+                    var diffTime = Math.abs(today - itemDate);
+                    var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    if (dateFilter === 'week' && diffDays > 7) {
+                        show = false;
+                    } else if (dateFilter === 'month' && diffDays > 30) {
+                        show = false;
+                    }
+                }
+                
+                if (show) {
+                    item.show();
+                } else {
+                    item.hide();
+                }
+            });
+        }
+        
+        function clearFilters() {
+            $('#classFilter').val('');
+            $('#statusFilter').val('');
+            $('#dateFilter').val('');
+            $('.session-item').show();
+        }
+        
+        $(document).ready(function() {
+            // Tự động áp dụng bộ lọc khi thay đổi
+            $('#classFilter, #statusFilter, #dateFilter').on('change', function() {
+                applyFilters();
+            });
+        });
+    </script>
+}

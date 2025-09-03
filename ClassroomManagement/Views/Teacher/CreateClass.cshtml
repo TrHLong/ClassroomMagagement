@@ -1,0 +1,53 @@
+@model Application.CM.DTOs.CreateClassDto
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Tạo lớp mới</h2>
+<form asp-action="CreateClass" method="post" class="card p-3">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Tên lớp <span class="text-danger">*</span></label>
+        <input asp-for="Name" class="form-control" placeholder="Nhập tên lớp học" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Schedule" class="form-label">Lịch học <span class="text-danger">*</span></label>
+        <input asp-for="Schedule" class="form-control" placeholder="VD: 2-4-6, 16h-18h" />
+        <span asp-validation-for="Schedule" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Semester" class="form-label">Học kỳ <span class="text-danger">*</span></label>
+        <select asp-for="Semester" class="form-control">
+            <option value="">Chọn học kỳ</option>
+            <option value="2024-2025-1">2024-2025-1</option>
+            <option value="2024-2025-2">2024-2025-2</option>
+            <option value="2025-2026-1">2025-2026-1</option>
+        </select>
+        <span asp-validation-for="Semester" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label">Địa điểm học</label>
+        <input asp-for="Location" class="form-control" placeholder="VD: Phòng A101, Tòa nhà A" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Mô tả lớp học</label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Mô tả chi tiết về lớp học"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="MaxStudents" class="form-label">Sĩ số tối đa <span class="text-danger">*</span></label>
+        <input asp-for="MaxStudents" class="form-control" type="number" min="1" max="50" />
+        <span asp-validation-for="MaxStudents" class="text-danger"></span>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Tạo lớp</button>
+    <a asp-action="Classes" class="btn btn-secondary">Hủy</a>
+    <div asp-validation-summary="ModelOnly" class="text-danger mt-2"></div>
+</form>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

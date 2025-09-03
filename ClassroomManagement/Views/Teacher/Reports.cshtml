@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Báo cáo giáo viên";
+    var totalClasses = ViewBag.TotalClasses as int? ?? 0;
+    var totalStudents = ViewBag.TotalStudents as int? ?? 0;
+    var totalSessions = ViewBag.TotalSessions as int? ?? 0;
+    var totalAssignments = ViewBag.TotalAssignments as int? ?? 0;
+    var classes = ViewBag.Classes as IEnumerable<Domain.CM.Entities.Class>;
+}
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<div class="container py-3">
+    <h3 class="mb-4">Báo cáo tổng quan</h3>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card p-3"><div class="text-muted">Tổng lớp</div><div class="fs-3 fw-bold">@totalClasses</div></div></div>
+        <div class="col-md-3"><div class="card p-3"><div class="text-muted">Tổng học viên</div><div class="fs-3 fw-bold">@totalStudents</div></div></div>
+        <div class="col-md-3"><div class="card p-3"><div class="text-muted">Tổng buổi học</div><div class="fs-3 fw-bold">@totalSessions</div></div></div>
+        <div class="col-md-3"><div class="card p-3"><div class="text-muted">Tổng bài tập</div><div class="fs-3 fw-bold">@totalAssignments</div></div></div>
+    </div>
+
+    <h5 class="mb-3">Thống kê theo lớp</h5>
+    <div class="card p-3 mb-4">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Tên lớp</th>
+                        <th>Lịch học</th>
+                        <th>Học viên</th>
+                        <th>Buổi học</th>
+                        <th>Bài tập</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (classes != null && classes.Any())
+                {
+                    foreach (var c in classes)
+                    {
+                        var studentCount = c.ClassStudents.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved);
+                        <tr>
+                            <td>@c.Name</td>
+                            <td>@c.Schedule</td>
+                            <td>@studentCount/@c.MaxStudents</td>
+                            <td>@c.Sessions.Count</td>
+                            <td>@c.Assignments.Count</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Chưa có lớp</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a class="btn btn-secondary" href="@Url.Action("Dashboard", "Teacher")">Quay lại</a>
+</div>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

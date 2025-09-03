@@ -1,0 +1,343 @@
+@model Domain.CM.Entities.ClassStudent
+
+@{
+    ViewData["Title"] = "Chi tiết học viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Chi tiết học viên: @Model.Student.Name</h1>
+                <a href="@Url.Action("Students", "Teacher", new { classId = Model.ClassId })" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin học viên -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin học viên</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Họ tên:</strong> @Model.Student.Name
+                    </div>
+                    <div class="mb-3">
+                        <strong>Email:</strong> @Model.Student.Email
+                    </div>
+                    <div class="mb-3">
+                        <strong>Trạng thái:</strong> 
+                        <span class="badge @(Model.Status == Domain.CM.Entities.ClassStudentStatus.Approved ? "bg-success" : "bg-warning")">
+                            @(Model.Status == Domain.CM.Entities.ClassStudentStatus.Approved ? "Đã duyệt" : "Chờ duyệt")
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Ngày đăng ký:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                    @if (Model.ApprovedAt.HasValue)
+                    {
+                        <div class="mb-3">
+                            <strong>Ngày duyệt:</strong> @Model.ApprovedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="col-lg-8">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white shadow">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                        Bài tập đã giao
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-white">@((ViewBag.Assignments as List<Domain.CM.Entities.Assignment>)?.Count ?? 0)</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card bg-success text-white shadow">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                        Bài đã nộp
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-white">@((ViewBag.Submissions as List<Domain.CM.Entities.Submission>)?.Count ?? 0)</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-upload fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card bg-info text-white shadow">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                        Bài đã chấm
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-white">@((ViewBag.Grades as List<Domain.CM.Entities.Grade>)?.Count ?? 0)</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-check-circle fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white shadow">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                        Điểm TB
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-white">
+                                        @{
+                                            var grades = ViewBag.Grades as List<Domain.CM.Entities.Grade>;
+                                            if (grades != null && grades.Count > 0)
+                                            {
+                                                @grades.Average(g => g.Score).ToString("F1")
+                                            }
+                                            else
+                                            {
+                                                @("N/A")
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-star fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách bài tập và điểm -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Chi tiết bài tập và điểm</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="assignmentsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Bài tập</th>
+                                    <th>Hạn nộp</th>
+                                    <th>Trạng thái</th>
+                                    <th>File nộp</th>
+                                    <th>Điểm</th>
+                                    <th>Nhận xét</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var assignments = ViewBag.Assignments as List<Domain.CM.Entities.Assignment>;
+                                    var submissions = ViewBag.Submissions as List<Domain.CM.Entities.Submission>;
+                                    if (assignments != null)
+                                    {
+                                        foreach (var assignment in assignments)
+                                        {
+                                            var submission = submissions?.FirstOrDefault(s => s.AssignmentId == assignment.Id);
+                                            var grade = submission?.Grade;
+                                    
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>@assignment.Title</strong>
+                                                <br>
+                                                <small class="text-muted">@assignment.Description</small>
+                                                @if (!string.IsNullOrEmpty(assignment.FileUrl))
+                                                {
+                                                    <br>
+                                                    <a href="@assignment.FileUrl" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-download"></i> Tải bài tập
+                                                    </a>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="@(assignment.DueAt < DateTime.UtcNow ? "text-danger" : "")">
+                                                @assignment.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (submission != null)
+                                            {
+                                                <span class="badge bg-success">Đã nộp</span>
+                                                <br>
+                                                <small class="text-muted">@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                            }
+                                            else if (assignment.DueAt < DateTime.UtcNow)
+                                            {
+                                                <span class="badge bg-danger">Quá hạn</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning">Chưa nộp</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (submission != null)
+                                            {
+                                                <a href="@submission.FileUrl" target="_blank" class="btn btn-sm btn-outline-info">
+                                                    <i class="fas fa-download"></i> Tải bài nộp
+                                                </a>
+                                                @if (!string.IsNullOrEmpty(submission.Comment))
+                                                {
+                                                    <br>
+                                                    <small class="text-muted">@submission.Comment</small>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (grade != null)
+                                            {
+                                                <span class="badge bg-primary">@grade.Score</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (grade != null && !string.IsNullOrEmpty(grade.Comment))
+                                            {
+                                                @grade.Comment
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (submission != null && grade == null)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-primary" 
+                                                        onclick="openGradeModal(@submission.Id, '@assignment.Title')">
+                                                    <i class="fas fa-star"></i> Chấm điểm
+                                                </button>
+                                            }
+                                            else if (grade != null)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-warning" 
+                                                        onclick="editGrade(@grade.Id, @grade.Score, '@grade.Comment')">
+                                                    <i class="fas fa-edit"></i> Sửa điểm
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal chấm điểm -->
+<div class="modal fade" id="gradeModal" tabindex="-1" aria-labelledby="gradeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="gradeModalLabel">Chấm điểm bài tập</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="gradeForm" method="post" action="@Url.Action("GradeSubmission", "Teacher")">
+                <div class="modal-body">
+                    <input type="hidden" id="submissionId" name="submissionId" />
+                    <input type="hidden" id="assignmentTitle" name="assignmentTitle" />
+                    
+                    <div class="mb-3">
+                        <label for="assignmentTitleDisplay" class="form-label">Bài tập</label>
+                        <input type="text" class="form-control" id="assignmentTitleDisplay" readonly />
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="score" class="form-label">Điểm <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="score" name="score" 
+                               min="0" max="10" step="0.1" required />
+                        <div class="form-text">Điểm từ 0 đến 10</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Nhận xét</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="3" 
+                                  placeholder="Nhận xét về bài làm của học viên..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu điểm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openGradeModal(submissionId, assignmentTitle) {
+            document.getElementById('submissionId').value = submissionId;
+            document.getElementById('assignmentTitle').value = assignmentTitle;
+            document.getElementById('assignmentTitleDisplay').value = assignmentTitle;
+            document.getElementById('score').value = '';
+            document.getElementById('comment').value = '';
+            
+            var modal = new bootstrap.Modal(document.getElementById('gradeModal'));
+            modal.show();
+        }
+
+        function editGrade(gradeId, score, comment) {
+            // TODO: Implement edit grade functionality
+            alert('Chức năng sửa điểm sẽ được phát triển sau');
+        }
+
+        // DataTable initialization
+        $(document).ready(function() {
+            $('#assignmentsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/vi.json'
+                }
+            });
+        });
+    </script>
+}

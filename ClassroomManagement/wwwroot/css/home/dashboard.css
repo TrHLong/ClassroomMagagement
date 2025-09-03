@@ -1,0 +1,64 @@
+.dashboard-hero {
+  background: linear-gradient(90deg, #22c55e, #2563eb);
+  color: #fff;
+  padding: 24px 0 8px;
+  text-align: center;
+}
+.dashboard-tabs {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding: 8px 0 16px;
+}
+.dashboard-tabs a {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  padding: 6px 12px;
+  text-decoration: none;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.card-blank {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card-blank h4 {
+  margin-bottom: 12px;
+}
+.empty {
+  color: #64748b;
+  font-style: italic;
+}
+.full-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+      600px 300px at 10% 10%,
+      rgba(34, 197, 94, 0.12),
+      transparent
+    ),
+    radial-gradient(
+      700px 320px at 90% 15%,
+      rgba(37, 99, 235, 0.12),
+      transparent
+    ),
+    radial-gradient(
+      800px 400px at 50% 120%,
+      rgba(34, 197, 94, 0.1),
+      transparent
+    ),
+    #f8fafc;
+}
+@media (max-width: 992px) {
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

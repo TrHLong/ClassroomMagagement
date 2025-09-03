@@ -1,0 +1,203 @@
+@{
+    ViewData["Title"] = "Lịch Học Cá Nhân";
+    var calendarView = ViewBag.CalendarView as Application.CM.DTOs.CalendarViewDto;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-calendar-alt"></i> Lịch Học Cá Nhân - @calendarView?.UserName
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Lọc theo lớp:</label>
+                                <select id="classFilter" class="form-control">
+                                    <option value="">Tất cả lớp</option>
+                                    @foreach (var cls in calendarView?.Classes ?? new List<Application.CM.DTOs.ClassDto>())
+                                    {
+                                        <option value="@cls.Id">@cls.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Loại sự kiện:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="showSessions" checked>
+                                    <label class="form-check-label" for="showSessions">
+                                        Buổi học
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="showAssignments" checked>
+                                    <label class="form-check-label" for="showAssignments">
+                                        Deadline bài tập
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button id="today" class="btn btn-secondary">Hôm nay</button>
+                                    <button id="prev" class="btn btn-primary">Trước</button>
+                                    <button id="next" class="btn btn-primary">Sau</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chú thích màu sắc -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Chú thích:</h6>
+                                <span class="badge badge-primary mr-2">Xanh dương</span> Buổi học
+                                <span class="badge badge-success mr-2">Xanh lá</span> Đã nộp bài
+                                <span class="badge badge-warning mr-2">Vàng</span> Chưa nộp bài
+                                <span class="badge badge-danger mr-2">Đỏ</span> Quá hạn nộp
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal cho chi tiết sự kiện -->
+<div class="modal fade" id="eventModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalTitle">Chi tiết sự kiện</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="eventModalBody">
+                <!-- Nội dung sẽ được điền bằng JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="eventModalAction">Xem chi tiết</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    
+    <script>
+        $(document).ready(function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'vi',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: function(info, successCallback, failureCallback) {
+                    var start = info.startStr;
+                    var end = info.endStr;
+                    var classId = $('#classFilter').val();
+                    
+                    $.ajax({
+                        url: '@Url.Action("GetStudentCalendarEvents")',
+                        type: 'GET',
+                        data: { start: start, end: end, classId: classId },
+                        success: function(response) {
+                            if (response.success) {
+                                var events = response.events.filter(function(event) {
+                                    if (event.type === 'Session' && !$('#showSessions').is(':checked')) {
+                                        return false;
+                                    }
+                                    if (event.type === 'Assignment' && !$('#showAssignments').is(':checked')) {
+                                        return false;
+                                    }
+                                    return true;
+                                });
+                                successCallback(events);
+                            } else {
+                                failureCallback(response.message);
+                            }
+                        },
+                        error: function() {
+                            failureCallback('Có lỗi xảy ra khi tải dữ liệu');
+                        }
+                    });
+                },
+                eventClick: function(info) {
+                    var event = info.event;
+                    var eventType = event.extendedProps.type;
+                    var relatedId = event.extendedProps.relatedId;
+                    
+                    $('#eventModalTitle').text(event.title);
+                    $('#eventModalBody').html(`
+                        <p><strong>Mô tả:</strong> ${event.extendedProps.description || 'Không có mô tả'}</p>
+                        <p><strong>Thời gian:</strong> ${event.start.toLocaleString('vi-VN')}</p>
+                        <p><strong>Lớp:</strong> ${event.extendedProps.className}</p>
+                        <p><strong>Loại:</strong> ${eventType === 'Session' ? 'Buổi học' : 'Deadline bài tập'}</p>
+                    `);
+                    
+                    if (eventType === 'Session') {
+                        $('#eventModalAction').text('Xem chuyên cần').show();
+                        $('#eventModalAction').off('click').on('click', function() {
+                            window.location.href = '@Url.Action("AttendanceDetails")?classId=' + relatedId;
+                        });
+                    } else if (eventType === 'Assignment') {
+                        $('#eventModalAction').text('Xem bài tập').show();
+                        $('#eventModalAction').off('click').on('click', function() {
+                            window.location.href = '@Url.Action("AssignmentDetails")?assignmentId=' + relatedId;
+                        });
+                    }
+                    
+                    $('#eventModal').modal('show');
+                },
+                eventDidMount: function(info) {
+                    // Thêm tooltip
+                    $(info.el).tooltip({
+                        title: info.event.title,
+                        placement: 'top',
+                        trigger: 'hover'
+                    });
+                }
+            });
+            
+            calendar.render();
+            
+            // Xử lý các nút điều khiển
+            $('#today').click(function() {
+                calendar.today();
+            });
+            
+            $('#prev').click(function() {
+                calendar.prev();
+            });
+            
+            $('#next').click(function() {
+                calendar.next();
+            });
+            
+            // Xử lý filter
+            $('#classFilter, #showSessions, #showAssignments').change(function() {
+                calendar.refetchEvents();
+            });
+        });
+    </script>
+}
+

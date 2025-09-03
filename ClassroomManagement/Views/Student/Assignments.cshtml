@@ -1,0 +1,314 @@
+@model IEnumerable<Domain.CM.Entities.Assignment>
+
+@{
+    ViewData["Title"] = "Bài tập";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Bài tập</h1>
+        </div>
+    </div>
+
+    <!-- Thống kê bài tập -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng bài tập</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count()</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Đã nộp</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => a.Submissions.Any())</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Chưa nộp</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => !a.Submissions.Any())</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Sắp hết hạn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => a.DueAt > DateTime.UtcNow && a.DueAt <= DateTime.UtcNow.AddDays(3))</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Bộ lọc</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="classFilter">Lớp học</label>
+                                <select id="classFilter" class="form-control">
+                                    <option value="">Tất cả lớp</option>
+                                    @foreach (var classGroup in Model.GroupBy(a => a.Class.Name))
+                                    {
+                                        <option value="@classGroup.Key">@classGroup.Key</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="statusFilter">Trạng thái</label>
+                                <select id="statusFilter" class="form-control">
+                                    <option value="">Tất cả</option>
+                                    <option value="submitted">Đã nộp</option>
+                                    <option value="not-submitted">Chưa nộp</option>
+                                    <option value="overdue">Quá hạn</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="dueFilter">Hạn nộp</label>
+                                <select id="dueFilter" class="form-control">
+                                    <option value="">Tất cả</option>
+                                    <option value="today">Hôm nay</option>
+                                    <option value="week">Tuần này</option>
+                                    <option value="month">Tháng này</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                                        <i class="fas fa-filter"></i> Áp dụng
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách bài tập -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Danh sách bài tập</h6>
+                    <div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="exportAssignments()">
+                            <i class="fas fa-download"></i> Xuất danh sách
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="assignment-list">
+                            @foreach (var assignment in Model.OrderBy(a => a.DueAt))
+                            {
+                                var isSubmitted = assignment.Submissions.Any();
+                                var isOverdue = assignment.DueAt < DateTime.UtcNow && !isSubmitted;
+                                var isDueSoon = assignment.DueAt > DateTime.UtcNow && assignment.DueAt <= DateTime.UtcNow.AddDays(3) && !isSubmitted;
+                                
+                                <div class="assignment-item card mb-3" data-class="@assignment.Class.Name" data-status="@(isSubmitted ? "submitted" : isOverdue ? "overdue" : "not-submitted")" data-due="@assignment.DueAt.ToString("yyyy-MM-dd")">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <h5 class="mb-0">
+                                                        <a href="@Url.Action("AssignmentDetails", "Student", new { assignmentId = assignment.Id })" class="text-decoration-none">
+                                                            @assignment.Title
+                                                        </a>
+                                                    </h5>
+                                                    <div class="ml-2">
+                                                        @if (isOverdue)
+                                                        {
+                                                            <span class="badge badge-danger">
+                                                                <i class="fas fa-exclamation-triangle"></i> Quá hạn
+                                                            </span>
+                                                        }
+                                                        else if (isDueSoon)
+                                                        {
+                                                            <span class="badge badge-warning">
+                                                                <i class="fas fa-clock"></i> Sắp hết hạn
+                                                            </span>
+                                                        }
+                                                        else if (isSubmitted)
+                                                        {
+                                                            <span class="badge badge-success">
+                                                                <i class="fas fa-check"></i> Đã nộp
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <p class="text-muted mb-2">
+                                                    <i class="fas fa-graduation-cap"></i> @assignment.Class.Name |
+                                                    <i class="fas fa-user"></i> @assignment.Class.Teacher.Name |
+                                                    <i class="fas fa-calendar"></i> Hạn nộp: @assignment.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                                </p>
+                                                <p class="mb-0">
+                                                    @(assignment.Description?.Length > 150 ? assignment.Description.Substring(0, 150) + "..." : assignment.Description ?? "Không có mô tả")
+                                                </p>
+                                            </div>
+                                            <div class="col-md-4 text-right">
+                                                <div class="btn-group-vertical">
+                                                    <a href="@Url.Action("AssignmentDetails", "Student", new { assignmentId = assignment.Id })" class="btn btn-primary btn-sm">
+                                                        <i class="fas fa-eye"></i> Xem chi tiết
+                                                    </a>
+                                                    @if (!isSubmitted)
+                                                    {
+                                                        <a href="@Url.Action("SubmitAssignment", "Student", new { assignmentId = assignment.Id })" class="btn btn-success btn-sm">
+                                                            <i class="fas fa-upload"></i> Nộp bài
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="@Url.Action("SubmitAssignmentForm", "Student", new { assignmentId = assignment.Id })" class="btn btn-info btn-sm">
+                                                            <i class="fas fa-edit"></i> Sửa bài nộp
+                                                        </a>
+                                                    }
+                                                    <a href="@Url.Action("ClassDetails", "Student", new { classId = assignment.ClassId })" class="btn btn-secondary btn-sm">
+                                                        <i class="fas fa-graduation-cap"></i> Xem lớp
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                            <p>Chưa có bài tập nào</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function applyFilters() {
+            var classFilter = $('#classFilter').val();
+            var statusFilter = $('#statusFilter').val();
+            var dueFilter = $('#dueFilter').val();
+            
+            $('.assignment-item').each(function() {
+                var item = $(this);
+                var show = true;
+                
+                // Lọc theo lớp
+                if (classFilter && item.data('class') !== classFilter) {
+                    show = false;
+                }
+                
+                // Lọc theo trạng thái
+                if (statusFilter && item.data('status') !== statusFilter) {
+                    show = false;
+                }
+                
+                // Lọc theo hạn nộp
+                if (dueFilter) {
+                    var itemDate = new Date(item.data('due'));
+                    var today = new Date();
+                    var diffTime = Math.abs(today - itemDate);
+                    var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    if (dueFilter === 'today' && diffDays > 0) {
+                        show = false;
+                    } else if (dueFilter === 'week' && diffDays > 7) {
+                        show = false;
+                    } else if (dueFilter === 'month' && diffDays > 30) {
+                        show = false;
+                    }
+                }
+                
+                if (show) {
+                    item.show();
+                } else {
+                    item.hide();
+                }
+            });
+        }
+        
+        function clearFilters() {
+            $('#classFilter').val('');
+            $('#statusFilter').val('');
+            $('#dueFilter').val('');
+            $('.assignment-item').show();
+        }
+        
+        function exportAssignments() {
+            // Có thể thêm logic để xuất danh sách bài tập
+            alert('Tính năng xuất danh sách đang được phát triển!');
+        }
+        
+        $(document).ready(function() {
+            // Tự động áp dụng bộ lọc khi thay đổi
+            $('#classFilter, #statusFilter, #dueFilter').on('change', function() {
+                applyFilters();
+            });
+        });
+    </script>
+}

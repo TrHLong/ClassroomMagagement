@@ -1,0 +1,102 @@
+@model Application.CM.DTOs.UpdateGradeDto
+@{
+    ViewData["Title"] = "Sửa Điểm";
+    var grade = ViewBag.Grade as Domain.CM.Entities.Grade;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit"></i> Sửa Điểm
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (grade != null)
+                    {
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle"></i> Thông tin bài nộp</h5>
+                            <p><strong>Học viên:</strong> @grade.Submission.Student.Name</p>
+                            <p><strong>Bài tập:</strong> @grade.Submission.Assignment.Title</p>
+                            <p><strong>Điểm hiện tại:</strong> <span class="badge badge-primary">@grade.Score</span></p>
+                            <p><strong>Nộp lúc:</strong> @grade.Submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                            @if (grade.Submission.IsLate)
+                            {
+                                <p><strong>Trạng thái:</strong> <span class="badge badge-warning">Nộp muộn</span></p>
+                            }
+                        </div>
+                    }
+
+                    <form asp-action="EditGrade" method="post">
+                        <input type="hidden" asp-for="GradeId" value="@grade?.Id" />
+                        <input type="hidden" asp-for="AssignmentId" value="@grade?.Submission.AssignmentId" />
+                        
+                        <div class="form-group">
+                            <label asp-for="Score">Điểm mới <span class="text-danger">*</span></label>
+                            <input asp-for="Score" class="form-control" type="number" step="0.1" min="0" max="10" 
+                                   value="@grade?.Score" required />
+                            <span asp-validation-for="Score" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Comment">Lời phê mới</label>
+                            <textarea asp-for="Comment" class="form-control" rows="4" 
+                                      placeholder="Nhập lời phê mới...">@grade?.Comment</textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ReasonForUpdate">Lý do sửa điểm <span class="text-danger">*</span></label>
+                            <select asp-for="ReasonForUpdate" class="form-control" required>
+                                <option value="">-- Chọn lý do --</option>
+                                <option value="Kiểm tra bù trực tiếp">Kiểm tra bù trực tiếp</option>
+                                <option value="Chấm lại bài">Chấm lại bài</option>
+                                <option value="Học viên nộp bổ sung">Học viên nộp bổ sung</option>
+                                <option value="Lỗi chấm điểm">Lỗi chấm điểm</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <span asp-validation-for="ReasonForUpdate" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                            <a href="@Url.Action("Submissions", new { assignmentId = grade?.Submission.AssignmentId })" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Validation
+            $('form').on('submit', function() {
+                var score = $('#Score').val();
+                var reason = $('#ReasonForUpdate').val();
+                
+                if (!score || score < 0 || score > 10) {
+                    alert('Điểm phải từ 0 đến 10');
+                    return false;
+                }
+                
+                if (!reason) {
+                    alert('Vui lòng chọn lý do sửa điểm');
+                    return false;
+                }
+                
+                return confirm('Bạn có chắc chắn muốn sửa điểm này?');
+            });
+        });
+    </script>
+}
+

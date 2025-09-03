@@ -1,0 +1,43 @@
+@model IEnumerable<Domain.CM.Entities.ClassStudent>
+
+<link rel="stylesheet" href="~/css/admin/main.css" asp-append-version="true" />
+
+<h2>Đăng ký chờ duyệt</h2>
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Lớp</th>
+                    <th>Học viên</th>
+                    <th>Email</th>
+                    <th>Ngày đăng ký</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var cs in Model)
+            {
+                <tr>
+                    <td>@cs.Class.Name</td>
+                    <td>@cs.Student.Name</td>
+                    <td>@cs.Student.Email</td>
+                    <td>@cs.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">
+                        <form asp-action="ApproveRegistration" method="post" class="d-inline">
+                            <input type="hidden" name="classStudentId" value="@cs.Id" />
+                            <button class="btn btn-sm btn-success" type="submit">Duyệt</button>
+                        </form>
+                        <form asp-action="RejectRegistration" method="post" class="d-inline">
+                            <input type="hidden" name="classStudentId" value="@cs.Id" />
+                            <button class="btn btn-sm btn-danger" type="submit">Từ chối</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/admin/main.js" asp-append-version="true"></script>

@@ -1,0 +1,234 @@
+@model Domain.CM.Entities.Announcement
+
+@{
+    ViewData["Title"] = "Tạo thông báo mới";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Tạo thông báo mới</h1>
+                <a href="@Url.Action("Announcements", "Teacher", new { classId = ViewBag.ClassId })" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin thông báo</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateAnnouncement" method="post" id="announcementForm">
+                        <input type="hidden" name="ClassId" value="@ViewBag.ClassId" />
+                        
+                        <div class="mb-3">
+                            <label for="Title" class="form-label">Tiêu đề thông báo <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="Title" name="Title" required 
+                                   placeholder="Nhập tiêu đề thông báo" maxlength="200">
+                            <div class="form-text">Tiêu đề ngắn gọn, dễ hiểu</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Priority" class="form-label">Mức độ ưu tiên</label>
+                            <select class="form-select" id="Priority" name="Priority">
+                                <option value="Normal">Bình thường</option>
+                                <option value="Important">Quan trọng</option>
+                                <option value="Urgent">Khẩn cấp</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Location" class="form-label">Địa điểm (nếu có)</label>
+                            <input type="text" class="form-control" id="Location" name="Location" 
+                                   placeholder="Ví dụ: Phòng 101, Tầng 1, Tòa A">
+                            <div class="form-text">Địa điểm học tập hoặc họp mặt</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Content" class="form-label">Nội dung thông báo <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="Content" name="Content" rows="8" required 
+                                      placeholder="Nhập nội dung thông báo chi tiết..."></textarea>
+                            <div class="form-text">Có thể bao gồm thông tin về địa điểm, thời gian, yêu cầu...</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-paper-plane"></i> Gửi thông báo
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="previewAnnouncement()">
+                                <i class="fas fa-eye"></i> Xem trước
+                            </button>
+                            <a href="@Url.Action("Announcements", "Teacher", new { classId = ViewBag.ClassId })" class="btn btn-outline-secondary">
+                                Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Xem trước thông báo</h6>
+                </div>
+                <div class="card-body">
+                    <div id="previewContent" class="text-muted">
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell fa-2x mb-3"></i>
+                            <p>Nội dung xem trước sẽ hiển thị ở đây</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mt-3">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Gợi ý</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Sử dụng ngôn ngữ rõ ràng, dễ hiểu
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Đưa thông tin quan trọng lên đầu
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Ghi rõ thời gian và địa điểm nếu cần
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Kiểm tra chính tả trước khi gửi
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Form validation và auto-save
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('announcementForm');
+            const titleInput = document.getElementById('Title');
+            const contentInput = document.getElementById('Content');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Auto-save draft vào localStorage
+            function saveDraft() {
+                const draft = {
+                    title: titleInput.value,
+                    content: contentInput.value,
+                    priority: document.getElementById('Priority').value,
+                    location: document.getElementById('Location').value,
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem('announcementDraft', JSON.stringify(draft));
+            }
+
+            // Load draft từ localStorage
+            function loadDraft() {
+                const draft = localStorage.getItem('announcementDraft');
+                if (draft) {
+                    const data = JSON.parse(draft);
+                    titleInput.value = data.title || '';
+                    contentInput.value = data.content || '';
+                    document.getElementById('Priority').value = data.priority || 'Normal';
+                    document.getElementById('Location').value = data.location || '';
+                }
+            }
+
+            // Auto-save khi nhập
+            [titleInput, contentInput].forEach(input => {
+                input.addEventListener('input', saveDraft);
+            });
+
+            // Load draft khi trang load
+            loadDraft();
+
+            // Clear draft khi submit thành công
+            form.addEventListener('submit', function() {
+                localStorage.removeItem('announcementDraft');
+            });
+
+            // Validation trước khi submit
+            form.addEventListener('submit', function(e) {
+                if (!titleInput.value.trim()) {
+                    e.preventDefault();
+                    alert('Vui lòng nhập tiêu đề thông báo');
+                    titleInput.focus();
+                    return false;
+                }
+                if (!contentInput.value.trim()) {
+                    e.preventDefault();
+                    alert('Vui lòng nhập nội dung thông báo');
+                    contentInput.focus();
+                    return false;
+                }
+            });
+        });
+
+        function previewAnnouncement() {
+            const title = document.getElementById('Title').value;
+            const content = document.getElementById('Content').value;
+            const priority = document.getElementById('Priority').value;
+            const location = document.getElementById('Location').value;
+
+            if (!title || !content) {
+                alert('Vui lòng nhập tiêu đề và nội dung để xem trước');
+                return;
+            }
+
+            let priorityText = '';
+            let priorityClass = '';
+            switch(priority) {
+                case 'Important':
+                    priorityText = 'Quan trọng';
+                    priorityClass = 'text-warning';
+                    break;
+                case 'Urgent':
+                    priorityText = 'Khẩn cấp';
+                    priorityClass = 'text-danger';
+                    break;
+                default:
+                    priorityText = 'Bình thường';
+                    priorityClass = 'text-info';
+            }
+
+            const previewHtml = `
+                <div class="announcement-preview">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="mb-0">${title}</h5>
+                        <span class="badge ${priorityClass}">${priorityText}</span>
+                    </div>
+                    <div class="mb-3">
+                        <p class="mb-0">${content.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    ${location ? `<div class="text-muted"><i class="fas fa-map-marker-alt me-2"></i>${location}</div>` : ''}
+                    <div class="text-muted mt-3">
+                        <small><i class="fas fa-clock me-2"></i>Gửi lúc: ${new Date().toLocaleString('vi-VN')}</small>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+
+        // Auto preview khi nhập
+        document.getElementById('Title').addEventListener('input', previewAnnouncement);
+        document.getElementById('Content').addEventListener('input', previewAnnouncement);
+        document.getElementById('Priority').addEventListener('change', previewAnnouncement);
+        document.getElementById('Location').addEventListener('input', previewAnnouncement);
+    </script>
+}

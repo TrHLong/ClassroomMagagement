@@ -1,0 +1,330 @@
+@{
+    var assignment = ViewBag.Assignment as Domain.CM.Entities.Assignment;
+    var submission = ViewBag.Submission as Domain.CM.Entities.Submission;
+    var grade = ViewBag.Grade as Domain.CM.Entities.Grade;
+}
+
+@{
+    ViewData["Title"] = assignment?.Title ?? "Chi tiết bài tập";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">@assignment?.Title</h1>
+        </div>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Thông tin bài tập -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin bài tập</h6>
+                    <a href="@Url.Action("Assignments", "Student")" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Lớp học:</dt>
+                                <dd class="col-sm-8">
+                                    <a href="@Url.Action("ClassDetails", "Student", new { classId = assignment?.ClassId })">
+                                        @assignment?.Class?.Name
+                                    </a>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Giáo viên:</dt>
+                                <dd class="col-sm-8">@assignment?.Class?.Teacher?.Name</dd>
+                                
+                                <dt class="col-sm-4">Hạn nộp:</dt>
+                                <dd class="col-sm-8">
+                                    @{
+                                        var isOverdue = assignment?.DueAt < DateTime.UtcNow;
+                                        var isDueSoon = assignment?.DueAt > DateTime.UtcNow && assignment?.DueAt <= DateTime.UtcNow.AddDays(3);
+                                    }
+                                    <span class="@(isOverdue ? "text-danger" : isDueSoon ? "text-warning" : "text-success")">
+                                        @assignment?.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                    @if (isOverdue)
+                                    {
+                                        <span class="badge badge-danger ml-2">Quá hạn</span>
+                                    }
+                                    else if (isDueSoon)
+                                    {
+                                        <span class="badge badge-warning ml-2">Sắp hết hạn</span>
+                                    }
+                                </dd>
+                                
+                                <dt class="col-sm-4">Ngày tạo:</dt>
+                                <dd class="col-sm-8">@assignment?.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            @if (assignment?.FileUrl != null)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">File bài tập:</label>
+                                    <div>
+                                        <a href="@assignment.FileUrl" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-download"></i> Tải xuống
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Mô tả bài tập:</h6>
+                        <div class="border rounded p-3 bg-light">
+                            @(assignment?.Description ?? "Không có mô tả")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Trạng thái</h6>
+                </div>
+                <div class="card-body">
+                    @if (submission == null)
+                    {
+                        <div class="text-center">
+                            <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                            <h5 class="text-warning">Chưa nộp bài</h5>
+                            <p class="text-muted">Bạn chưa nộp bài tập này</p>
+                            @if (!isOverdue)
+                            {
+                                <a href="@Url.Action("SubmitAssignment", "Student", new { assignmentId = assignment?.Id })" class="btn btn-primary">
+                                    <i class="fas fa-upload"></i> Nộp bài ngay
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">Đã quá hạn nộp</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5 class="text-success">Đã nộp bài</h5>
+                            <p class="text-muted">@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                            @if (submission.IsLate)
+                            {
+                                <span class="badge badge-warning">Nộp muộn</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">Đúng hạn</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nộp bài -->
+    @if (submission == null && !isOverdue)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Nộp bài tập</h6>
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="SubmitAssignment" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="assignmentId" value="@assignment?.Id" />
+                            
+                            <div class="form-group">
+                                <label for="file" class="form-label">Chọn file bài tập <span class="text-danger">*</span></label>
+                                <input type="file" name="file" id="file" class="form-control" required />
+                                <small class="form-text text-muted">Hỗ trợ các định dạng: PDF, DOC, DOCX, ZIP, RAR</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="comment" class="form-label">Ghi chú (tùy chọn)</label>
+                                <textarea name="comment" id="comment" class="form-control" rows="3" placeholder="Nhập ghi chú nếu cần..."></textarea>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Lưu ý:</strong> Vui lòng kiểm tra kỹ file trước khi nộp. Sau khi nộp, bạn có thể sửa lại bài nộp.
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Bạn có chắc muốn nộp bài tập này?')">
+                                <i class="fas fa-upload"></i> Nộp bài
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Bài đã nộp -->
+    @if (submission != null)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Bài đã nộp</h6>
+                        <a href="@Url.Action("SubmitAssignmentForm", "Student", new { assignmentId = assignment?.Id })" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-edit"></i> Sửa bài nộp
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">File bài tập:</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="@submission.FileUrl" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> Xem file
+                                        </a>
+                                        <a href="@submission.FileUrl" download class="btn btn-outline-success btn-sm">
+                                            <i class="fas fa-download"></i> Tải xuống
+                                        </a>
+                                    </dd>
+                                    
+                                    <dt class="col-sm-4">Thời gian nộp:</dt>
+                                    <dd class="col-sm-8">@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                                    
+                                    <dt class="col-sm-4">Trạng thái:</dt>
+                                    <dd class="col-sm-8">
+                                        @if (submission.IsLate)
+                                        {
+                                            <span class="badge badge-warning">Nộp muộn</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-success">Đúng hạn</span>
+                                        }
+                                    </dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                @if (!string.IsNullOrEmpty(submission.Comment))
+                                {
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú:</label>
+                                        <div class="border rounded p-3 bg-light">
+                                            @submission.Comment
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Điểm số -->
+    @if (grade != null)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Kết quả chấm điểm</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Điểm số:</dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge badge-@(grade.Score >= 8m ? "success" : grade.Score >= 6.5m ? "warning" : "danger")" style="font-size: 1.2em;">
+                                            @grade.Score.ToString("F1")/10
+                                        </span>
+                                    </dd>
+                                    
+                                    <dt class="col-sm-4">Ngày chấm:</dt>
+                                    <dd class="col-sm-8">@grade.GradedAt?.ToString("dd/MM/yyyy HH:mm")</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                @if (!string.IsNullOrEmpty(grade.Comment))
+                                {
+                                    <div>
+                                        <label class="form-label">Nhận xét của giáo viên:</label>
+                                        <div class="border rounded p-3 bg-light">
+                                            @grade.Comment
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (submission != null)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Kết quả chấm điểm</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Chưa chấm điểm</h5>
+                        <p class="text-muted">Giáo viên chưa chấm điểm bài tập này</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Validation cho file upload
+            $('#file').on('change', function() {
+                var file = this.files[0];
+                var allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/x-rar-compressed'];
+                
+                if (file && !allowedTypes.includes(file.type)) {
+                    alert('Vui lòng chọn file có định dạng hợp lệ (PDF, DOC, DOCX, ZIP, RAR)');
+                    this.value = '';
+                }
+                
+                if (file && file.size > 10 * 1024 * 1024) { // 10MB
+                    alert('File quá lớn. Vui lòng chọn file nhỏ hơn 10MB');
+                    this.value = '';
+                }
+            });
+        });
+    </script>
+}

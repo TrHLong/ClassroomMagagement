@@ -1,0 +1,64 @@
+@model IEnumerable<Domain.CM.Entities.Submission>
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Bài nộp</h2>
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Học viên</th>
+                    <th>File</th>
+                    <th>Thời gian nộp</th>
+                    <th>Điểm</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Student.Name</td>
+                    <td><a href="@s.FileUrl" target="_blank">Tải xuống</a></td>
+                    <td>@s.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (s.Grade != null)
+                        {
+                            <span class="badge badge-primary">@s.Grade.Score</span>
+                            @if (s.IsLate)
+                            {
+                                <span class="badge badge-warning">Muộn</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="badge badge-secondary">Chưa chấm</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (s.Grade != null)
+                        {
+                            <a href="@Url.Action("EditGrade", new { gradeId = s.Grade.Id })" 
+                               class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Sửa điểm
+                            </a>
+                        }
+                        else
+                        {
+                            <form asp-action="GradeSubmission" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="submissionId" value="@s.Id" />
+                                <input type="number" step="0.25" name="score" class="form-control form-control-sm" placeholder="Điểm" style="max-width:100px" />
+                                <input type="text" name="comment" class="form-control form-control-sm" placeholder="Nhận xét" />
+                                <button class="btn btn-sm btn-primary" type="submit">Chấm điểm</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

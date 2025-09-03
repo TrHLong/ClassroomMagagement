@@ -1,0 +1,7 @@
+/* Student area styles */
+.card {
+  border-radius: 10px;
+}
+.quick-actions .btn {
+  margin-bottom: 0.5rem;
+}

@@ -1,0 +1,332 @@
+﻿@{
+    ViewData["Title"] = "Học học nữa học mãi";
+    var isLoggedIn = Context.Session.GetString("UserId") != null;
+    var userRole = Context.Session.GetString("UserRole");
+}
+
+<style>
+    .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        margin-bottom: 60px;
+    }
+    
+    .hero-title {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 30px;
+    }
+    
+    .hero-cta .btn {
+        padding: 12px 24px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+    
+    .hero-cta .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    .hero-img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    .feature-card {
+        background: white;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+    
+    .feature-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+    
+    .stats-section {
+        background: #f8f9fa;
+        padding: 60px 0;
+        margin: 60px 0;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 30px 20px;
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        margin: 60px 0;
+    }
+    
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .cta-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 30px;
+    }
+</style>
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="badge bg-light text-primary badge-pill mb-3 px-3 py-2" style="font-size: 0.9rem;">
+                    <i class="fas fa-star me-2"></i>Dành cho giáo viên & học viên
+                </span>
+                <h1 class="hero-title display-4 mb-3">
+                    <i class="fas fa-graduation-cap me-3"></i>
+                    Học học nữa học mãi
+                </h1>
+                <p class="hero-subtitle">
+                    Hệ thống quản lý lớp học offline hoàn chỉnh - từ đăng ký lớp, điểm danh, 
+                    nộp bài tập online đến nhận thông báo. Tất cả trong một nơi thuận tiện.
+                </p>
+                <div class="hero-cta d-flex flex-wrap gap-3">
+                    @if (isLoggedIn)
+                    {
+                        <a class="btn btn-light btn-lg" href="@Url.Action("Dashboard", "Home")">
+                            <i class="fas fa-tachometer-alt me-2"></i>Vào Dashboard
+                        </a>
+                        <a class="btn btn-outline-light btn-lg" href="@Url.Action("Profile", "Account")">
+                            <i class="fas fa-user-circle me-2"></i>Hồ sơ cá nhân
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-light btn-lg" href="@Url.Action("Login", "Account")">
+                            <i class="fas fa-user-graduate me-2"></i>Tôi là học viên
+                        </a>
+                        <a class="btn btn-outline-light btn-lg" href="@Url.Action("Login", "Account")">
+                            <i class="fas fa-chalkboard-teacher me-2"></i>Tôi là giáo viên
+                        </a>
+                        <a class="btn btn-outline-light btn-lg" href="@Url.Action("Register", "Account")">
+                            <i class="fas fa-user-plus me-2"></i>Tạo tài khoản
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="position-relative">
+                    <img src="~/img/hero-study.jpg" class="hero-img" alt="Study" 
+                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjNjY3ZWVhIi8+CjxwYXRoIGQ9Ik0xMDAgMTUwTDIwMCA1MEwzMDAgMTUwTDIwMCAyNTBMMTAwIDE1MFoiIGZpbGw9IndoaXRlIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE1MCIgcj0iNTAiIGZpbGw9IndoaXRlIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8L3N2Zz4K'" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="feature-card card h-100 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="feature-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h4 class="mb-0 ms-3">Dành cho giáo viên</h4>
+                </div>
+                <ul class="text-muted mb-4 ps-3" style="line-height: 1.8;">
+                    <li><i class="fas fa-check text-success me-2"></i>Tạo lớp theo lịch, giới hạn sĩ số</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Tạo buổi học, điểm danh nhanh chóng</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Giao bài tập, xem bài nộp, chấm điểm</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Đăng thông báo (bao gồm địa điểm học)</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Báo cáo chi tiết về lớp học và học viên</li>
+                </ul>
+                @if (isLoggedIn && userRole == "Teacher")
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Dashboard", "Home")">
+                        <i class="fas fa-arrow-right me-2"></i>Vào quản lý
+                    </a>
+                }
+                else if (isLoggedIn)
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Dashboard", "Home")">
+                        <i class="fas fa-arrow-right me-2"></i>Xem Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" href="@Url.Action("Login", "Account")">
+                        <i class="fas fa-arrow-right me-2"></i>Vào quản lý
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="feature-card card h-100 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h4 class="mb-0 ms-3">Dành cho học viên</h4>
+                </div>
+                <ul class="text-muted mb-4 ps-3" style="line-height: 1.8;">
+                    <li><i class="fas fa-check text-success me-2"></i>Đăng ký lớp phù hợp lịch cá nhân</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Xem lịch học, điểm danh, điểm số</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Nộp bài tập online, xem nhận xét</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Nhận thông báo, địa điểm học</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Theo dõi tiến độ học tập</li>
+                </ul>
+                @if (isLoggedIn && userRole == "Student")
+                {
+                    <a class="btn btn-success" href="@Url.Action("Dashboard", "Home")">
+                        <i class="fas fa-arrow-right me-2"></i>Vào học tập
+                    </a>
+                }
+                else if (isLoggedIn)
+                {
+                    <a class="btn btn-success" href="@Url.Action("Dashboard", "Home")">
+                        <i class="fas fa-arrow-right me-2"></i>Xem Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-success" href="@Url.Action("Login", "Account")">
+                        <i class="fas fa-arrow-right me-2"></i>Bắt đầu học
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="feature-card card h-100 p-4 text-center">
+                <div class="feature-icon mx-auto">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h5 class="mb-3">Lịch & buổi học</h5>
+                <p class="text-muted mb-0">Tạo và theo dõi lịch học, điểm danh minh bạch với hệ thống quản lý thông minh.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card card h-100 p-4 text-center">
+                <div class="feature-icon mx-auto">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h5 class="mb-3">Nộp bài online</h5>
+                <p class="text-muted mb-0">Upload bài tập (tối đa 50MB), chấm điểm và phản hồi nhanh chóng.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card card h-100 p-4 text-center">
+                <div class="feature-icon mx-auto">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h5 class="mb-3">Thông báo thông minh</h5>
+                <p class="text-muted mb-0">Địa điểm học, thay đổi lịch, nhắc hạn — rõ ràng, kịp thời.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="row text-center mb-4">
+            <div class="col-12">
+                <h2 class="display-6 fw-bold text-dark mb-3">Tại sao chọn chúng tôi?</h2>
+                <p class="lead text-muted">Hệ thống được thiết kế đặc biệt cho môi trường học tập offline</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">30+</div>
+                    <div class="stat-label">Người dùng đồng thời</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Bảo mật dữ liệu</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Hỗ trợ trực tuyến</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">50MB</div>
+                    <div class="stat-label">Upload file</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title">Sẵn sàng bắt đầu?</h2>
+        <p class="cta-subtitle">Tham gia hệ thống quản lý lớp học hiện đại ngay hôm nay</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            @if (isLoggedIn)
+            {
+                <a class="btn btn-light btn-lg" href="@Url.Action("Dashboard", "Home")">
+                    <i class="fas fa-tachometer-alt me-2"></i>Vào Dashboard
+                </a>
+                <a class="btn btn-outline-light btn-lg" href="@Url.Action("Profile", "Account")">
+                    <i class="fas fa-user-circle me-2"></i>Hồ sơ cá nhân
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-light btn-lg" href="@Url.Action("Register", "Account")">
+                    <i class="fas fa-user-plus me-2"></i>Đăng ký miễn phí
+                </a>
+                <a class="btn btn-outline-light btn-lg" href="@Url.Action("Login", "Account")">
+                    <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                </a>
+            }
+        </div>
+    </div>
+</section>

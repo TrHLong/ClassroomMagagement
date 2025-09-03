@@ -1,0 +1,231 @@
+@model IEnumerable<Domain.CM.Entities.ClassStudent>
+
+@{
+    ViewData["Title"] = "Lớp học của tôi";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Lớp học của tôi</h1>
+        </div>
+    </div>
+
+    <!-- Thống kê lớp học -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng lớp đăng ký</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count()</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Đã duyệt</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Chờ duyệt</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Pending)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Bị từ chối</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Rejected)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách lớp học -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Danh sách lớp học</h6>
+                    <div>
+                        <a href="@Url.Action("AvailableClasses", "Student")" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus"></i> Đăng ký lớp mới
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Tên lớp</th>
+                                        <th>Lịch học</th>
+                                        <th>Giáo viên</th>
+                                        <th>Địa điểm</th>
+                                        <th>Học kỳ</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày đăng ký</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var classStudent in Model.OrderByDescending(cs => cs.CreatedAt))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@classStudent.Class.Name</strong>
+                                                <br>
+                                                <small class="text-muted">@classStudent.Class.Description</small>
+                                            </td>
+                                            <td>@classStudent.Class.Schedule</td>
+                                            <td>@classStudent.Class.Teacher.Name</td>
+                                            <td>@(classStudent.Class.Location ?? "Chưa cập nhật")</td>
+                                            <td>@classStudent.Class.Semester</td>
+                                            <td>
+                                                @{
+                                                    var statusClass = classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Approved ? "badge-success" :
+                                                                    classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Pending ? "badge-warning" :
+                                                                    "badge-danger";
+                                                    var statusText = classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Approved ? "Đã duyệt" :
+                                                                   classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Pending ? "Chờ duyệt" :
+                                                                   "Bị từ chối";
+                                                }
+                                                <span class="badge @statusClass">@statusText</span>
+                                            </td>
+                                            <td>@classStudent.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    @if (classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Approved)
+                                                    {
+                                                        <a href="@Url.Action("ClassDetails", "Student", new { classId = classStudent.ClassId })" class="btn btn-sm btn-info">
+                                                            <i class="fas fa-eye"></i> Chi tiết
+                                                        </a>
+                                                        <a href="@Url.Action("AttendanceDetails", "Student", new { classId = classStudent.ClassId })" class="btn btn-sm btn-success">
+                                                            <i class="fas fa-clipboard-check"></i> Chuyên cần
+                                                        </a>
+                                                        <a href="@Url.Action("Calendar", "Student")" class="btn btn-sm btn-warning">
+                                                            <i class="fas fa-calendar"></i> Lịch học
+                                                        </a>
+                                                    }
+                                                    else if (classStudent.Status == Domain.CM.Entities.ClassStudentStatus.Pending)
+                                                    {
+                                                        <span class="text-muted">Đang chờ giáo viên duyệt</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">Đăng ký bị từ chối</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-graduation-cap fa-3x mb-3"></i>
+                            <p>Bạn chưa đăng ký lớp học nào</p>
+                            <a href="@Url.Action("AvailableClasses", "Student")" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Đăng ký lớp ngay
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lớp học đã duyệt -->
+    @if (Model.Any(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved))
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Lớp học đã duyệt</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var classStudent in Model.Where(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved))
+                            {
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="card border-left-success h-100">
+                                        <div class="card-body">
+                                            <div class="row no-gutters align-items-center">
+                                                <div class="col mr-2">
+                                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                        @classStudent.Class.Name
+                                                    </div>
+                                                    <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                                        @classStudent.Class.Teacher.Name
+                                                    </div>
+                                                    <div class="text-xs text-muted">
+                                                        @classStudent.Class.Schedule
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <a href="@Url.Action("ClassDetails", "Student", new { classId = classStudent.ClassId })" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye"></i> Xem chi tiết
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

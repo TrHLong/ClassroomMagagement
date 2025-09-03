@@ -1,0 +1,100 @@
+@model Application.CM.DTOs.ClassGradeReportDto
+@{
+    var report = ViewBag.Report as ClassGradeReportDto;
+}
+
+@if (report != null)
+{
+    <div class="row">
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info"><i class="fas fa-users"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Tổng học viên</span>
+                    <span class="info-box-number">@report.TotalStudents</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-success"><i class="fas fa-tasks"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Tổng bài tập</span>
+                    <span class="info-box-number">@report.TotalAssignments</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning"><i class="fas fa-chart-line"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Điểm TB lớp</span>
+                    <span class="info-box-number">@report.ClassAverageScore.ToString("F2")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-primary"><i class="fas fa-calendar"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Kỳ học</span>
+                    <span class="info-box-number">@report.Semester</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Học viên</th>
+                    <th>Bài tập đã nộp</th>
+                    <th>Nộp muộn</th>
+                    <th>Điểm TB</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < report.StudentReports.Count; i++)
+                {
+                    var student = report.StudentReports[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@student.StudentName</td>
+                        <td>
+                            <span class="badge badge-success">@student.SubmittedAssignments/@student.TotalAssignments</span>
+                        </td>
+                        <td>
+                            @if (student.LateSubmissions > 0)
+                            {
+                                <span class="badge badge-warning">@student.LateSubmissions</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">0</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge badge-primary">@student.AverageScore.ToString("F2")</span>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("StudentGradeReport", new { studentId = student.StudentId, classId = report.ClassId, semester = report.Semester })" 
+                               class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> Không có dữ liệu báo cáo cho kỳ học này.
+    </div>
+}
+

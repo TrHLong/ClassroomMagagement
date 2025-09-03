@@ -1,0 +1,27 @@
+@model Domain.CM.Entities.Assignment
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Tạo bài tập</h2>
+<form asp-action="CreateAssignment" method="post" class="card p-3">
+    <input type="hidden" asp-for="ClassId" value="@ViewBag.ClassId" />
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DueAt" class="form-label"></label>
+        <input asp-for="DueAt" type="datetime-local" class="form-control" />
+        <span asp-validation-for="DueAt" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Tạo</button>
+    <a class="btn btn-secondary" asp-action="Assignments" asp-route-classId="@ViewBag.ClassId">Hủy</a>
+</form>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

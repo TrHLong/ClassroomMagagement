@@ -1,0 +1,371 @@
+@model IEnumerable<Domain.CM.Entities.Attendance>
+
+@{
+    ViewData["Title"] = "Điểm danh của tôi";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Điểm danh của tôi</h1>
+        </div>
+    </div>
+
+    <!-- Thống kê điểm danh -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng buổi học</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count()</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Có mặt</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Present)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Muộn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Late)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Vắng</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Absent)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tỷ lệ chuyên cần -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Tỷ lệ chuyên cần</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var totalSessions = Model.Count();
+                        var presentCount = Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Present);
+                        var attendanceRate = totalSessions > 0 ? (double)presentCount / totalSessions * 100 : 0;
+                    }
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="progress mb-3" style="height: 25px;">
+                                <div class="progress-bar bg-success" style="width: @(attendanceRate)%">
+                                    @attendanceRate.ToString("F1")%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h4 class="text-primary">@attendanceRate.ToString("F1")%</h4>
+                            <p class="text-muted">Tỷ lệ có mặt</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Bộ lọc</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="classFilter">Lớp học</label>
+                                <select id="classFilter" class="form-control">
+                                    <option value="">Tất cả lớp</option>
+                                    @foreach (var classGroup in Model.GroupBy(a => a.Session.Class.Name))
+                                    {
+                                        <option value="@classGroup.Key">@classGroup.Key</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="statusFilter">Trạng thái</label>
+                                <select id="statusFilter" class="form-control">
+                                    <option value="">Tất cả</option>
+                                    <option value="present">Có mặt</option>
+                                    <option value="late">Muộn</option>
+                                    <option value="absent">Vắng</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                                        <i class="fas fa-filter"></i> Áp dụng
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách điểm danh -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Danh sách điểm danh</h6>
+                    <div>
+                        <a href="@Url.Action("AttendanceDetails", "Student", new { classId = 0 })" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-clipboard-check"></i> Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+    <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                                        <th>STT</th>
+                                        <th>Lớp học</th>
+                    <th>Buổi học</th>
+                                        <th>Ngày học</th>
+                                        <th>Giáo viên</th>
+                    <th>Trạng thái</th>
+                                        <th>Ghi chú</th>
+                                        <th>Thời gian điểm danh</th>
+                </tr>
+            </thead>
+            <tbody>
+                                    @foreach (var attendance in Model.OrderByDescending(a => a.Session.Date))
+                                    {
+                                        <tr class="attendance-item" data-class="@attendance.Session.Class.Name" data-status="@attendance.Status.ToString().ToLower()">
+                                            <td>@(Model.ToList().IndexOf(attendance) + 1)</td>
+                                            <td>
+                                                <strong>@attendance.Session.Class.Name</strong>
+                                                <br>
+                                                <small class="text-muted">@attendance.Session.Class.Schedule</small>
+                                            </td>
+                                            <td>@attendance.Session.Topic</td>
+                                            <td>
+                                                <strong>@attendance.Session.Date.ToString("dd/MM/yyyy")</strong>
+                                                <br>
+                                                <small class="text-muted">@attendance.Session.Date.ToString("HH:mm")</small>
+                                            </td>
+                                            <td>@attendance.Session.Class.Teacher.Name</td>
+                                            <td>
+                                                @{
+                                                    var statusClass = attendance.Status == Domain.CM.Entities.AttendanceStatus.Present ? "badge-success" :
+                                                                    attendance.Status == Domain.CM.Entities.AttendanceStatus.Late ? "badge-warning" :
+                                                                    "badge-danger";
+                                                    var statusText = attendance.Status == Domain.CM.Entities.AttendanceStatus.Present ? "Có mặt" :
+                                                                   attendance.Status == Domain.CM.Entities.AttendanceStatus.Late ? "Muộn" :
+                                                                   "Vắng";
+                                                }
+                                                <span class="badge @statusClass">@statusText</span>
+                                            </td>
+                                            <td>@(attendance.Note ?? "Không có")</td>
+                                            <td>@attendance.RecordedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-clipboard-check fa-3x mb-3"></i>
+                            <p>Chưa có dữ liệu điểm danh</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ điểm danh -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Biểu đồ điểm danh</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="attendanceChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Tóm tắt</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Tổng buổi học
+                                <span class="badge badge-primary badge-pill">@Model.Count()</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Có mặt
+                                <span class="badge badge-success badge-pill">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Present)</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Muộn
+                                <span class="badge badge-warning badge-pill">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Late)</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Vắng
+                                <span class="badge badge-danger badge-pill">@Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Absent)</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Tỷ lệ có mặt
+                                <span class="badge badge-info badge-pill">@attendanceRate.ToString("F1")%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function applyFilters() {
+            var classFilter = $('#classFilter').val();
+            var statusFilter = $('#statusFilter').val();
+            
+            $('.attendance-item').each(function() {
+                var item = $(this);
+                var show = true;
+                
+                // Lọc theo lớp
+                if (classFilter && item.data('class') !== classFilter) {
+                    show = false;
+                }
+                
+                // Lọc theo trạng thái
+                if (statusFilter && item.data('status') !== statusFilter) {
+                    show = false;
+                }
+                
+                if (show) {
+                    item.show();
+                } else {
+                    item.hide();
+                }
+            });
+        }
+        
+        function clearFilters() {
+            $('#classFilter').val('');
+            $('#statusFilter').val('');
+            $('.attendance-item').show();
+        }
+        
+        $(document).ready(function() {
+            // Tự động áp dụng bộ lọc khi thay đổi
+            $('#classFilter, #statusFilter').on('change', function() {
+                applyFilters();
+            });
+            
+            @if (Model.Any())
+            {
+                <text>
+                // Dữ liệu cho biểu đồ
+                var ctx = document.getElementById('attendanceChart').getContext('2d');
+                var attendanceChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Có mặt', 'Muộn', 'Vắng'],
+                        datasets: [{
+                            data: [
+                                @Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Present),
+                                @Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Late),
+                                @Model.Count(a => a.Status == Domain.CM.Entities.AttendanceStatus.Absent)
+                            ],
+                            backgroundColor: [
+                                '#1cc88a',
+                                '#f6c23e',
+                                '#e74a3b'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+                </text>
+            }
+        });
+    </script>
+}

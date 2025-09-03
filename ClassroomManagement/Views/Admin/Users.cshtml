@@ -1,0 +1,85 @@
+@model IEnumerable<Application.CM.DTOs.UserDto>
+
+<link rel="stylesheet" href="~/css/admin/main.css" asp-append-version="true" />
+
+<h2>Người dùng</h2>
+<p class="text-muted">Tài khoản mới đăng ký sẽ có trạng thái "Pending" cho đến khi xác nhận email. Sau 12 giờ không xác nhận, xem như chưa xác thực. Admin có thể khóa/mở theo yêu cầu qua Zalo (xem mục Privacy).</p>
+
+<div class="mb-2 d-flex gap-2">
+    <span class="badge bg-secondary">Tất cả: @Model.Count()</span>
+    <span class="badge bg-warning text-dark">Pending: @Model.Count(u => u.Status == Domain.CM.Entities.UserStatus.Pending)</span>
+    <span class="badge bg-success">Active: @Model.Count(u => u.Status == Domain.CM.Entities.UserStatus.Active)</span>
+    <span class="badge bg-danger">Banned: @Model.Count(u => u.Status == Domain.CM.Entities.UserStatus.Banned)</span>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú</th>
+                    <th>Ngày tạo</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                var statusClass = u.Status == Domain.CM.Entities.UserStatus.Pending ? "text-warning" : (u.Status == Domain.CM.Entities.UserStatus.Active ? "text-success" : (u.Status == Domain.CM.Entities.UserStatus.Banned ? "text-danger" : "text-muted"));
+                <tr>
+                    <td>@u.Name</td>
+                    <td>@u.Email</td>
+                    <td>@u.Role</td>
+                    <td class="@statusClass fw-semibold">@u.Status</td>
+                    <td>
+                        @if (u.Status == Domain.CM.Entities.UserStatus.Pending)
+                        {
+                            <span class="badge bg-warning text-dark">Chưa xác thực email</span>
+                        }
+                    </td>
+                    <td>@u.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <form asp-action="SetUserStatus" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="hidden" name="status" value="@((int)Domain.CM.Entities.UserStatus.Active)" />
+                                <button class="btn btn-sm btn-success" type="submit">Kích hoạt</button>
+                            </form>
+                            <form asp-action="SetUserStatus" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="hidden" name="status" value="@((int)Domain.CM.Entities.UserStatus.Pending)" />
+                                <button class="btn btn-sm btn-secondary" type="submit">Pending</button>
+                            </form>
+                            <form asp-action="SetUserStatus" method="post" class="d-inline" onsubmit="return confirm('Khóa tài khoản này?')">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="hidden" name="status" value="@((int)Domain.CM.Entities.UserStatus.Banned)" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Khóa</button>
+                            </form>
+                            <form asp-action="SetUserStatus" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="hidden" name="status" value="@((int)Domain.CM.Entities.UserStatus.Inactive)" />
+                                <button class="btn btn-sm btn-outline-warning" type="submit">Inactive</button>
+                            </form>
+                        </div>
+                        <form asp-action="DeleteUser" method="post" class="d-inline ms-2" onsubmit="return confirm('Xóa người dùng?')">
+                            <input type="hidden" name="userId" value="@u.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/admin/main.js" asp-append-version="true"></script>

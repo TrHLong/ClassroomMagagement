@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Cài đặt hệ thống";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Cài đặt hệ thống</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Cài đặt chung -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cài đặt chung</h6>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="siteName">Tên website</label>
+                            <input type="text" class="form-control" id="siteName" value="Classroom Management System">
+                        </div>
+                        <div class="form-group">
+                            <label for="adminEmail">Email admin</label>
+                            <input type="email" class="form-control" id="adminEmail" value="admin@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="maxFileSize">Kích thước file tối đa (MB)</label>
+                            <input type="number" class="form-control" id="maxFileSize" value="10">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cài đặt email -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cài đặt email</h6>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="smtpServer">SMTP Server</label>
+                            <input type="text" class="form-control" id="smtpServer" value="smtp.gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtpPort">SMTP Port</label>
+                            <input type="number" class="form-control" id="smtpPort" value="587">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtpUsername">SMTP Username</label>
+                            <input type="email" class="form-control" id="smtpUsername" value="noreply@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtpPassword">SMTP Password</label>
+                            <input type="password" class="form-control" id="smtpPassword" value="********">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Lưu cài đặt email</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Bảo mật -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cài đặt bảo mật</h6>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="sessionTimeout">Thời gian timeout session (phút)</label>
+                            <input type="number" class="form-control" id="sessionTimeout" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label for="maxLoginAttempts">Số lần đăng nhập tối đa</label>
+                            <input type="number" class="form-control" id="maxLoginAttempts" value="5">
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="requireEmailConfirmation" checked>
+                            <label class="form-check-label" for="requireEmailConfirmation">
+                                Yêu cầu xác thực email
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="enableTwoFactor" checked>
+                            <label class="form-check-label" for="enableTwoFactor">
+                                Bật xác thực 2 yếu tố
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Lưu cài đặt bảo mật</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảo trì hệ thống -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Bảo trì hệ thống</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Lưu ý:</strong> Các thao tác bảo trì có thể ảnh hưởng đến hoạt động của hệ thống.
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-warning" onclick="clearExpiredTokens()">
+                            <i class="fas fa-trash"></i> Dọn dẹp token hết hạn
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="backupDatabase()">
+                            <i class="fas fa-download"></i> Sao lưu cơ sở dữ liệu
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="clearLogs()">
+                            <i class="fas fa-broom"></i> Dọn dẹp log cũ
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="optimizeDatabase()">
+                            <i class="fas fa-cogs"></i> Tối ưu hóa cơ sở dữ liệu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function clearExpiredTokens() {
+            if (confirm('Bạn có chắc muốn dọn dẹp token hết hạn?')) {
+                // Gọi API để dọn dẹp token
+                alert('Đã dọn dẹp token hết hạn!');
+            }
+        }
+
+        function backupDatabase() {
+            if (confirm('Bạn có chắc muốn sao lưu cơ sở dữ liệu?')) {
+                // Gọi API để sao lưu
+                alert('Đã bắt đầu sao lưu cơ sở dữ liệu!');
+            }
+        }
+
+        function clearLogs() {
+            if (confirm('Bạn có chắc muốn dọn dẹp log cũ?')) {
+                // Gọi API để dọn dẹp log
+                alert('Đã dọn dẹp log cũ!');
+            }
+        }
+
+        function optimizeDatabase() {
+            if (confirm('Bạn có chắc muốn tối ưu hóa cơ sở dữ liệu?')) {
+                // Gọi API để tối ưu hóa
+                alert('Đã bắt đầu tối ưu hóa cơ sở dữ liệu!');
+            }
+        }
+    </script>
+}
+

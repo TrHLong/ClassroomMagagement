@@ -1,0 +1,228 @@
+@model Application.CM.DTOs.StudentAttendanceReportDto
+
+@{
+    ViewData["Title"] = "Báo cáo chuyên cần";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Báo cáo chuyên cần</h6>
+                    <a href="@Url.Action("AttendanceDetails", "Student", new { classId = Model.ClassId })" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Thông tin tổng quan -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Thông tin lớp học</h5>
+                            <dl class="row">
+                                <dt class="col-sm-4">Lớp:</dt>
+                                <dd class="col-sm-8">@Model.ClassName</dd>
+                                
+                                <dt class="col-sm-4">Học kỳ:</dt>
+                                <dd class="col-sm-8">@Model.Semester</dd>
+                                
+                                <dt class="col-sm-4">Giáo viên:</dt>
+                                <dd class="col-sm-8">@Model.TeacherName</dd>
+                                
+                                <dt class="col-sm-4">Tổng buổi học:</dt>
+                                <dd class="col-sm-8">@Model.TotalSessions</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Thống kê chuyên cần</h5>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="border-right">
+                                        <h4 class="text-success">@Model.PresentCount</h4>
+                                        <p class="text-muted">Có mặt</p>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="text-warning">@Model.LateCount</h4>
+                                    <p class="text-muted">Muộn</p>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="text-danger">@Model.AbsentCount</h4>
+                                    <p class="text-muted">Vắng</p>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: @(Model.AttendanceRate)%">
+                                        @Model.AttendanceRate%
+                                    </div>
+                                </div>
+                                <small class="text-muted">Tỷ lệ có mặt</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng chuyên cần chi tiết -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Ngày học</th>
+                                    <th>Chủ đề</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ghi chú</th>
+                                    <th>Thời gian điểm danh</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var attendance in Model.Attendances)
+                                {
+                                    <tr>
+                                        <td>@(Model.Attendances.ToList().IndexOf(attendance) + 1)</td>
+                                        <td>@attendance.SessionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@attendance.SessionTopic</td>
+                                        <td>
+                                            @{
+                                                var statusClass = attendance.Status == Domain.CM.Entities.AttendanceStatus.Present ? "badge-success" :
+                                                                attendance.Status == Domain.CM.Entities.AttendanceStatus.Late ? "badge-warning" :
+                                                                "badge-danger";
+                                                var statusText = attendance.Status == Domain.CM.Entities.AttendanceStatus.Present ? "Có mặt" :
+                                                               attendance.Status == Domain.CM.Entities.AttendanceStatus.Late ? "Muộn" :
+                                                               "Vắng";
+                                            }
+                                            <span class="badge @statusClass">@statusText</span>
+                                        </td>
+                                        <td>@(attendance.Note ?? "Không có")</td>
+                                        <td>@attendance.RecordedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Biểu đồ chuyên cần -->
+                    <div class="row mt-4">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold text-primary">Biểu đồ chuyên cần</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="attendanceChart" height="100"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold text-primary">Tóm tắt</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="list-group list-group-flush">
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            Tổng buổi học
+                                            <span class="badge badge-primary badge-pill">@Model.TotalSessions</span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            Có mặt
+                                            <span class="badge badge-success badge-pill">@Model.PresentCount</span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            Muộn
+                                            <span class="badge badge-warning badge-pill">@Model.LateCount</span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            Vắng
+                                            <span class="badge badge-danger badge-pill">@Model.AbsentCount</span>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            Tỷ lệ có mặt
+                                            <span class="badge badge-info badge-pill">@Model.AttendanceRate%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhận xét -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold text-primary">Nhận xét</h6>
+                                </div>
+                                <div class="card-body">
+                                    @if (Model.AttendanceRate >= 90)
+                                    {
+                                        <div class="alert alert-success">
+                                            <i class="fas fa-star"></i>
+                                            <strong>Xuất sắc!</strong> Bạn có tỷ lệ chuyên cần rất tốt. Hãy tiếp tục duy trì!
+                                        </div>
+                                    }
+                                    else if (Model.AttendanceRate >= 80)
+                                    {
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-thumbs-up"></i>
+                                            <strong>Tốt!</strong> Tỷ lệ chuyên cần của bạn khá tốt. Cố gắng tham gia đầy đủ hơn!
+                                        </div>
+                                    }
+                                    else if (Model.AttendanceRate >= 70)
+                                    {
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <strong>Cần cải thiện!</strong> Tỷ lệ chuyên cần của bạn cần được cải thiện. Hãy tham gia đầy đủ các buổi học!
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            <strong>Chú ý!</strong> Tỷ lệ chuyên cần của bạn thấp. Vui lòng tham gia đầy đủ các buổi học để đảm bảo kết quả học tập!
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Dữ liệu cho biểu đồ
+            var ctx = document.getElementById('attendanceChart').getContext('2d');
+            var attendanceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Có mặt', 'Muộn', 'Vắng'],
+                    datasets: [{
+                        data: [@Model.PresentCount, @Model.LateCount, @Model.AbsentCount],
+                        backgroundColor: [
+                            '#1cc88a',
+                            '#f6c23e',
+                            '#e74a3b'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
+

@@ -1,0 +1,239 @@
+@model Domain.CM.Entities.Assignment
+
+@{
+    ViewData["Title"] = "Nộp bài tập";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Nộp bài tập: @Model.Title</h1>
+                <a href="@Url.Action("ClassDetails", "Student", new { classId = Model.ClassId })" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin bài tập</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Tiêu đề:</strong> @Model.Title
+                            </div>
+                            <div class="mb-3">
+                                <strong>Mô tả:</strong> @Model.Description
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Hạn nộp:</strong> 
+                                <span class="@(Model.DueAt < DateTime.UtcNow ? "text-danger" : "")">
+                                    @Model.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Trạng thái:</strong>
+                                @if (Model.DueAt < DateTime.UtcNow)
+                                {
+                                    <span class="badge bg-danger">Đã quá hạn</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Còn hạn</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.FileUrl))
+                    {
+                        <div class="mb-3">
+                            <strong>File bài tập:</strong>
+                            <br>
+                            <a href="@Model.FileUrl" target="_blank" class="btn btn-outline-primary">
+                                <i class="fas fa-download"></i> Tải bài tập về
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (Model.DueAt < DateTime.UtcNow)
+            {
+                <div class="alert alert-danger mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Đã quá hạn nộp bài!</strong> Bạn không thể nộp bài sau thời gian này.
+                </div>
+            }
+            else
+            {
+                <div class="card shadow mt-3">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Nộp bài làm</h6>
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="SubmitAssignment" method="post" enctype="multipart/form-data" id="submitForm">
+                            <input type="hidden" name="assignmentId" value="@Model.Id" />
+                            
+                            <div class="mb-3">
+                                <label for="submissionFile" class="form-label">File bài làm <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" id="submissionFile" name="submissionFile" 
+                                       accept=".pdf,.doc,.docx,.txt,.zip,.rar,.jpg,.jpeg,.png" required />
+                                <div class="form-text">
+                                    Hỗ trợ: PDF, Word, Text, ZIP, RAR, JPG, PNG. Kích thước tối đa: 50MB
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="comment" class="form-label">Ghi chú (nếu có)</label>
+                                <textarea class="form-control" id="comment" name="comment" rows="3" 
+                                          placeholder="Ghi chú về bài làm của bạn..."></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="fas fa-upload"></i> Nộp bài
+                                </button>
+                                <a href="@Url.Action("ClassDetails", "Student", new { classId = Model.ClassId })" class="btn btn-outline-secondary">
+                                    Hủy
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Hướng dẫn nộp bài</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Chọn file bài làm phù hợp với yêu cầu
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Kiểm tra kích thước file (tối đa 50MB)
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Đặt tên file rõ ràng, dễ hiểu
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Nộp bài trước hạn chót
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            Chỉ được nộp 1 lần cho mỗi bài tập
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow mt-3">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thời gian còn lại</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div id="countdown" class="h4 text-primary"></div>
+                    <small class="text-muted">Thời gian còn lại để nộp bài</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Countdown timer
+        function updateCountdown() {
+            const dueDate = new Date('@Model.DueAt.ToString("yyyy-MM-ddTHH:mm:ss")');
+            const now = new Date();
+            const diff = dueDate - now;
+
+            if (diff <= 0) {
+                document.getElementById('countdown').innerHTML = '<span class="text-danger">Đã hết hạn!</span>';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            let countdownText = '';
+            if (days > 0) countdownText += `${days} ngày `;
+            if (hours > 0) countdownText += `${hours} giờ `;
+            if (minutes > 0) countdownText += `${minutes} phút `;
+            countdownText += `${seconds} giây`;
+
+            document.getElementById('countdown').innerHTML = countdownText;
+        }
+
+        // Update countdown every second
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Form validation
+        document.getElementById('submitForm').addEventListener('submit', function(e) {
+            const fileInput = document.getElementById('submissionFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                e.preventDefault();
+                alert('Vui lòng chọn file để nộp!');
+                return false;
+            }
+
+            // Check file size (50MB)
+            if (file.size > 50 * 1024 * 1024) {
+                e.preventDefault();
+                alert('File quá lớn! Kích thước tối đa là 50MB.');
+                return false;
+            }
+
+            // Check if deadline has passed
+            const dueDate = new Date('@Model.DueAt.ToString("yyyy-MM-ddTHH:mm:ss")');
+            const now = new Date();
+            if (now > dueDate) {
+                e.preventDefault();
+                alert('Đã quá hạn nộp bài!');
+                return false;
+            }
+
+            // Show loading
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang nộp...';
+            document.getElementById('submitBtn').disabled = true;
+        });
+
+        // File size preview
+        document.getElementById('submissionFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+                const fileInfo = document.createElement('div');
+                fileInfo.className = 'form-text text-info';
+                fileInfo.innerHTML = `File: ${file.name} (${sizeInMB} MB)`;
+                
+                // Remove previous file info
+                const prevInfo = this.parentNode.querySelector('.text-info');
+                if (prevInfo) prevInfo.remove();
+                
+                this.parentNode.appendChild(fileInfo);
+            }
+        });
+    </script>
+}

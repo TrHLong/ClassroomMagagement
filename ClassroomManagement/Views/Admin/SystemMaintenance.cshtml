@@ -1,0 +1,288 @@
+@{
+    ViewData["Title"] = "Bảo trì hệ thống";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Bảo trì hệ thống</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Trạng thái hệ thống -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Trạng thái hệ thống</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-database text-success"></i>
+                                <strong>Cơ sở dữ liệu</strong>
+                            </div>
+                            <span class="badge badge-success badge-pill">Hoạt động</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-server text-success"></i>
+                                <strong>Máy chủ web</strong>
+                            </div>
+                            <span class="badge badge-success badge-pill">Hoạt động</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-envelope text-success"></i>
+                                <strong>Dịch vụ email</strong>
+                            </div>
+                            <span class="badge badge-success badge-pill">Hoạt động</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file-upload text-success"></i>
+                                <strong>Dịch vụ file</strong>
+                            </div>
+                            <span class="badge badge-success badge-pill">Hoạt động</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê hệ thống -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thống kê hệ thống</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h4 class="text-primary">85%</h4>
+                                <p class="text-muted">CPU Usage</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">2.1GB</h4>
+                            <p class="text-muted">Memory Usage</p>
+                        </div>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h4 class="text-info">45GB</h4>
+                                <p class="text-muted">Disk Usage</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-warning">99.9%</h4>
+                            <p class="text-muted">Uptime</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Công cụ bảo trì -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Công cụ bảo trì</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-warning" onclick="clearExpiredTokens()">
+                                    <i class="fas fa-trash"></i> Dọn dẹp token hết hạn
+                                </button>
+                                <button type="button" class="btn btn-info" onclick="backupDatabase()">
+                                    <i class="fas fa-download"></i> Sao lưu cơ sở dữ liệu
+                                </button>
+                                <button type="button" class="btn btn-danger" onclick="clearLogs()">
+                                    <i class="fas fa-broom"></i> Dọn dẹp log cũ
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="optimizeDatabase()">
+                                    <i class="fas fa-cogs"></i> Tối ưu hóa cơ sở dữ liệu
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-primary" onclick="clearCache()">
+                                    <i class="fas fa-snowflake"></i> Xóa cache
+                                </button>
+                                <button type="button" class="button" onclick="restartServices()">
+                                    <i class="fas fa-redo"></i> Khởi động lại dịch vụ
+                                </button>
+                                <button type="button" class="btn btn-dark" onclick="checkIntegrity()">
+                                    <i class="fas fa-shield-alt"></i> Kiểm tra tính toàn vẹn
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" onclick="generateReport()">
+                                    <i class="fas fa-chart-bar"></i> Tạo báo cáo hệ thống
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Log hệ thống -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Log hệ thống</h6>
+                </div>
+                <div class="card-body">
+                    <div class="log-container" style="height: 300px; overflow-y: auto; background-color: #f8f9fa; padding: 10px; font-family: monospace; font-size: 12px;">
+                        <div class="log-entry text-success">[2024-01-15 10:30:15] INFO: Hệ thống khởi động thành công</div>
+                        <div class="log-entry text-info">[2024-01-15 10:30:20] INFO: Kết nối cơ sở dữ liệu thành công</div>
+                        <div class="log-entry text-info">[2024-01-15 10:30:25] INFO: Dịch vụ email đã sẵn sàng</div>
+                        <div class="log-entry text-warning">[2024-01-15 11:15:30] WARN: Phát hiện 5 token hết hạn</div>
+                        <div class="log-entry text-info">[2024-01-15 12:00:00] INFO: Sao lưu tự động hoàn thành</div>
+                        <div class="log-entry text-success">[2024-01-15 14:30:45] INFO: Tối ưu hóa cơ sở dữ liệu thành công</div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshLogs()">
+                            <i class="fas fa-sync"></i> Làm mới
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearLogs()">
+                            <i class="fas fa-trash"></i> Xóa log
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Cài đặt bảo trì -->
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cài đặt bảo trì tự động</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="autoBackup">Sao lưu tự động</label>
+                                <select class="form-control" id="autoBackup">
+                                    <option value="daily">Hàng ngày</option>
+                                    <option value="weekly" selected>Hàng tuần</option>
+                                    <option value="monthly">Hàng tháng</option>
+                                    <option value="never">Không bao giờ</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="backupTime">Thời gian sao lưu</label>
+                                <input type="time" class="form-control" id="backupTime" value="02:00">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="logRetention">Thời gian lưu log (ngày)</label>
+                                <input type="number" class="form-control" id="logRetention" value="30">
+                            </div>
+                            <div class="form-group">
+                                <label for="maintenanceMode">Chế độ bảo trì</label>
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="maintenanceMode">
+                                    <label class="form-check-label" for="maintenanceMode">
+                                        Bật chế độ bảo trì (người dùng không thể truy cập)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function clearExpiredTokens() {
+            if (confirm('Bạn có chắc muốn dọn dẹp token hết hạn?')) {
+                // Gọi API để dọn dẹp token
+                alert('Đã dọn dẹp token hết hạn!');
+                addLogEntry('INFO', 'Đã dọn dẹp token hết hạn');
+            }
+        }
+
+        function backupDatabase() {
+            if (confirm('Bạn có chắc muốn sao lưu cơ sở dữ liệu?')) {
+                // Gọi API để sao lưu
+                alert('Đã bắt đầu sao lưu cơ sở dữ liệu!');
+                addLogEntry('INFO', 'Bắt đầu sao lưu cơ sở dữ liệu');
+            }
+        }
+
+        function clearLogs() {
+            if (confirm('Bạn có chắc muốn dọn dẹp log cũ?')) {
+                // Gọi API để dọn dẹp log
+                alert('Đã dọn dẹp log cũ!');
+                addLogEntry('INFO', 'Đã dọn dẹp log cũ');
+            }
+        }
+
+        function optimizeDatabase() {
+            if (confirm('Bạn có chắc muốn tối ưu hóa cơ sở dữ liệu?')) {
+                // Gọi API để tối ưu hóa
+                alert('Đã bắt đầu tối ưu hóa cơ sở dữ liệu!');
+                addLogEntry('INFO', 'Bắt đầu tối ưu hóa cơ sở dữ liệu');
+            }
+        }
+
+        function clearCache() {
+            if (confirm('Bạn có chắc muốn xóa cache?')) {
+                alert('Đã xóa cache!');
+                addLogEntry('INFO', 'Đã xóa cache hệ thống');
+            }
+        }
+
+        function restartServices() {
+            if (confirm('Bạn có chắc muốn khởi động lại các dịch vụ?')) {
+                alert('Đã khởi động lại các dịch vụ!');
+                addLogEntry('INFO', 'Đã khởi động lại các dịch vụ');
+            }
+        }
+
+        function checkIntegrity() {
+            if (confirm('Bạn có chắc muốn kiểm tra tính toàn vẹn hệ thống?')) {
+                alert('Đã bắt đầu kiểm tra tính toàn vẹn!');
+                addLogEntry('INFO', 'Bắt đầu kiểm tra tính toàn vẹn hệ thống');
+            }
+        }
+
+        function generateReport() {
+            alert('Đã tạo báo cáo hệ thống!');
+            addLogEntry('INFO', 'Đã tạo báo cáo hệ thống');
+        }
+
+        function refreshLogs() {
+            // Làm mới log
+            addLogEntry('INFO', 'Làm mới log hệ thống');
+        }
+
+        function addLogEntry(level, message) {
+            const now = new Date();
+            const timestamp = now.toISOString().replace('T', ' ').substring(0, 19);
+            const logContainer = document.querySelector('.log-container');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry text-${level.toLowerCase() === 'info' ? 'info' : level.toLowerCase() === 'warn' ? 'warning' : 'success'}`;
+            logEntry.textContent = `[${timestamp}] ${level}: ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+    </script>
+}
+

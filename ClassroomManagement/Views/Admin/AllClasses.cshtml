@@ -1,0 +1,40 @@
+@model IEnumerable<Domain.CM.Entities.Class>
+
+<link rel="stylesheet" href="~/css/admin/main.css" asp-append-version="true" />
+
+<h2>Tất cả lớp học</h2>
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Tên lớp</th>
+                    <th>Lịch học</th>
+                    <th>Giáo viên</th>
+                    <th>Sĩ số</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Name</td>
+                    <td>@c.Schedule</td>
+                    <td>@c.Teacher.Name</td>
+                    <td>@c.ClassStudents.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved)/@c.MaxStudents</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-info" asp-action="ClassDetails" asp-route-id="@c.Id">Chi tiết</a>
+                        <form asp-action="DeleteClass" method="post" class="d-inline" onsubmit="return confirm('Xóa lớp học?')">
+                            <input type="hidden" name="classId" value="@c.Id" />
+                            <button class="btn btn-sm btn-danger" type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/admin/main.js" asp-append-version="true"></script>

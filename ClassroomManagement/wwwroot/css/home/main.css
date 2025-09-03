@@ -1,0 +1,24 @@
+/* Home landing styles */
+.hero {
+  padding: 5rem 0;
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%);
+}
+.hero-title {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.hero-subtitle {
+  color: #5b6470;
+}
+.hero-cta .btn {
+  padding: 0.75rem 1.25rem;
+}
+.hero-img {
+  max-width: 520px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.badge-pill {
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+}

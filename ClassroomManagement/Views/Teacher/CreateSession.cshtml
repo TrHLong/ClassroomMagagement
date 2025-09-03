@@ -1,0 +1,37 @@
+@model Domain.CM.Entities.Session
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Tạo buổi học</h2>
+<form asp-action="CreateSession" method="post" class="card p-3">
+    <input type="hidden" name="ClassId" value="@ViewBag.ClassId" />
+    
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label">Ngày và giờ học <span class="text-danger">*</span></label>
+        <input asp-for="Date" type="datetime-local" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Topic" class="form-label">Chủ đề buổi học <span class="text-danger">*</span></label>
+        <input asp-for="Topic" class="form-control" placeholder="Nhập chủ đề buổi học" />
+        <span asp-validation-for="Topic" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label">Địa điểm học</label>
+        <input asp-for="Location" class="form-control" placeholder="VD: Phòng A101, Tòa nhà A" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Mô tả buổi học</label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Mô tả chi tiết về buổi học"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Tạo buổi học</button>
+    <a class="btn btn-secondary" asp-action="Sessions" asp-route-classId="@ViewBag.ClassId">Hủy</a>
+</form>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

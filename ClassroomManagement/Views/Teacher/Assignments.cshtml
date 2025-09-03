@@ -1,0 +1,218 @@
+@model IEnumerable<Domain.CM.Entities.Assignment>
+
+@{
+    ViewData["Title"] = "Quản lý bài tập";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Quản lý bài tập</h1>
+                <a href="@Url.Action("CreateAssignment", "Teacher", new { classId = ViewBag.ClassId })" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Tạo bài tập mới
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Danh sách bài tập</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu đề</th>
+                                        <th>Mô tả</th>
+                                        <th>Hạn nộp</th>
+                                        <th>Trạng thái</th>
+                                        <th>Bài nộp</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var assignment in Model)
+                                    {
+                                        var isOverdue = assignment.DueAt < DateTime.UtcNow;
+                                        var statusClass = isOverdue ? "text-danger" : "text-success";
+                                        var statusText = isOverdue ? "Đã hết hạn" : "Còn hạn";
+                                        
+                                        <tr class="@(isOverdue ? "table-danger" : "")">
+                                            <td>
+                                                <strong>@assignment.Title</strong>
+                                            </td>
+                                            <td>
+                                                @if (assignment.Description?.Length > 100)
+                                                {
+                                                    @(assignment.Description.Substring(0, 100) + "...")
+                                                }
+                                                else
+                                                {
+                                                    @assignment.Description
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="@statusClass">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    @assignment.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge @(isOverdue ? "bg-danger" : "bg-success")">
+                                                    @statusText
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-file-upload me-1"></i>
+                                                    @(assignment.Submissions?.Count ?? 0) bài nộp
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Submissions", "Teacher", new { assignmentId = assignment.Id })" 
+                                                       class="btn btn-sm btn-info" title="Xem bài nộp">
+                                                        <i class="fas fa-eye"></i> Bài nộp
+                                                    </a>
+                                                    <a href="#" class="btn btn-sm btn-warning" 
+                                                       onclick="editAssignment(@assignment.Id)" title="Sửa bài tập">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="#" class="btn btn-sm btn-danger" 
+                                                       onclick="deleteAssignment(@assignment.Id)" title="Xóa bài tập">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                            <h5>Chưa có bài tập nào</h5>
+                            <p>Tạo bài tập đầu tiên để học viên có thể làm và nộp</p>
+                            <a href="@Url.Action("CreateAssignment", "Teacher", new { classId = ViewBag.ClassId })" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Tạo bài tập
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng bài tập</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(Model?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Còn hạn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(Model?.Count(a => a.DueAt >= DateTime.UtcNow) ?? 0)
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Hết hạn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(Model?.Count(a => a.DueAt < DateTime.UtcNow) ?? 0)
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Tổng bài nộp</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(Model?.Sum(a => a.Submissions?.Count ?? 0) ?? 0)
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-upload fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editAssignment(id) {
+            // Chuyển đến trang sửa bài tập
+            window.location.href = '@Url.Action("EditAssignment", "Teacher")?id=' + id;
+        }
+
+        function deleteAssignment(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa bài tập này? Tất cả bài nộp sẽ bị mất!')) {
+                // Gọi API xóa bài tập
+                fetch('@Url.Action("DeleteAssignment", "Teacher")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: id })
+                }).then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+    </script>
+}

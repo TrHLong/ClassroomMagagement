@@ -1,0 +1,47 @@
+@model IEnumerable<Domain.CM.Entities.Session>
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<div class="page-header">
+    <h2>Buổi học</h2>
+    <a class="btn btn-primary" asp-action="CreateSession" asp-route-classId="@ViewBag.ClassId">Thêm buổi học</a>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Chủ đề</th>
+                    <th>Địa điểm</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@s.Topic</td>
+                        <td>@(string.IsNullOrEmpty(s.Location) ? "Chưa có" : s.Location)</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-info" asp-action="Attendance" asp-route-sessionId="@s.Id">Điểm danh</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Chưa có buổi học</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

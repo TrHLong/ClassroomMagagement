@@ -1,0 +1,203 @@
+@{
+    ViewData["Title"] = "Dashboard Giáo viên";
+    var user = ViewBag.User as Application.CM.DTOs.UserDto;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Dashboard Giáo viên</h1>
+            <p class="text-muted">Xin chào, @user?.Name!</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thống kê nhanh -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng số lớp</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalClasses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng học viên</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalStudents</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Bài tập chưa chấm</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Đăng ký chờ duyệt</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.PendingRegistrations</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quản lý lớp học -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Lớp học của tôi</h6>
+                    <a href="@Url.Action("CreateClass", "Teacher")" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Thêm lớp
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Tên lớp</th>
+                                    <th>Lịch học</th>
+                                    <th>Sĩ số</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (ViewBag.Classes != null && ((IEnumerable<Domain.CM.Entities.Class>)ViewBag.Classes).Any())
+                                {
+                                    @foreach (var cls in (IEnumerable<Domain.CM.Entities.Class>)ViewBag.Classes)
+                                    {
+                                        <tr>
+                                            <td>@cls.Name</td>
+                                            <td>@cls.Schedule</td>
+                                            <td>@cls.ClassStudents.Count(cs => cs.Status == Domain.CM.Entities.ClassStudentStatus.Approved)/@cls.MaxStudents</td>
+                                            <td>
+                                                <a href="@Url.Action("Students", "Teacher", new { classId = cls.Id })" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-users"></i> Học viên
+                                                </a>
+                                                <a href="@Url.Action("Sessions", "Teacher", new { classId = cls.Id })" class="btn btn-sm btn-success">
+                                                    <i class="fas fa-calendar"></i> Buổi học
+                                                </a>
+                                                <a href="@Url.Action("Announcements", "Teacher", new { classId = cls.Id })" class="btn btn-sm btn-warning">
+                                                    <i class="fas fa-bell"></i> Thông báo
+                                                </a>
+                                                <a href="@Url.Action("Assignments", "Teacher", new { classId = cls.Id })" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-clipboard-list"></i> Bài tập
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Chưa có lớp học nào</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông báo gần đây -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông báo gần đây</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-bell fa-3x mb-3"></i>
+                        <p>Chưa có thông báo nào</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hành động nhanh -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Hành động nhanh</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("CreateClass", "Teacher")" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Tạo lớp mới
+                        </a>
+                        <a href="@Url.Action("Classes", "Teacher")" class="btn btn-info">
+                            <i class="fas fa-list"></i> Quản lý lớp
+                        </a>
+                        <a href="@Url.Action("CreateAnnouncement", "Teacher", new { classId = 0 })" class="btn btn-warning">
+                            <i class="fas fa-bell"></i> Gửi thông báo
+                        </a>
+                        <a href="@Url.Action("CreateAssignment", "Teacher", new { classId = 0 })" class="btn btn-success">
+                            <i class="fas fa-clipboard-list"></i> Giao bài tập
+                        </a>
+                        <a href="@Url.Action("Reports", "Teacher")" class="btn btn-secondary">
+                            <i class="fas fa-chart-bar"></i> Báo cáo tổng quan
+                        </a>
+                        <a href="@Url.Action("AttendanceReports", "Teacher", new { classId = 0 })" class="btn btn-info">
+                            <i class="fas fa-clipboard-check"></i> Báo cáo chuyên cần
+                        </a>
+                        <a href="@Url.Action("GradeReports", "Teacher", new { classId = 0 })" class="btn btn-success">
+                            <i class="fas fa-star"></i> Báo cáo điểm
+                        </a>
+                        <a href="@Url.Action("Calendar", "Teacher")" class="btn btn-warning">
+                            <i class="fas fa-calendar-alt"></i> Lịch học
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Có thể thêm JavaScript để load dữ liệu real-time
+        });
+    </script>
+}

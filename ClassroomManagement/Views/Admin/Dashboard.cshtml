@@ -1,0 +1,240 @@
+@{
+    ViewData["Title"] = "Dashboard Admin";
+    var user = ViewBag.User as Application.CM.DTOs.UserDto;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Dashboard Admin</h1>
+            <p class="text-muted">Xin chào, @user?.Name!</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thống kê tổng quan -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng người dùng</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalUsers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng lớp học</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalClasses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-graduation-cap fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Đăng ký chờ duyệt</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.PendingRegistrations</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Token hết hạn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.ExpiredTokens</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quản lý người dùng -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Quản lý người dùng</h6>
+                    <a href="@Url.Action("Users", "Admin")" class="btn btn-primary btn-sm">
+                        <i class="fas fa-users"></i> Xem tất cả
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h4 class="text-primary">@ViewBag.TotalStudents</h4>
+                                <p class="text-muted">Học viên</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">@ViewBag.TotalTeachers</h4>
+                            <p class="text-muted">Giáo viên</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quản lý lớp học -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Quản lý lớp học</h6>
+                    <a href="@Url.Action("AllClasses", "Admin")" class="btn btn-primary btn-sm">
+                        <i class="fas fa-graduation-cap"></i> Xem tất cả
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-info">@ViewBag.TotalClasses</h4>
+                        <p class="text-muted">Lớp học đang hoạt động</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Hành động nhanh -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Hành động nhanh</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <a href="@Url.Action("Users", "Admin")" class="btn btn-primary">
+                                    <i class="fas fa-users"></i> Quản lý người dùng
+                                </a>
+                                <a href="@Url.Action("AllClasses", "Admin")" class="btn btn-info">
+                                    <i class="fas fa-graduation-cap"></i> Quản lý lớp học
+                                </a>
+                                <a href="@Url.Action("PendingRegistrations", "Admin")" class="btn btn-warning">
+                                    <i class="fas fa-user-check"></i> Duyệt đăng ký
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <a href="@Url.Action("SystemMaintenance", "Admin")" class="btn btn-danger">
+                                    <i class="fas fa-tools"></i> Bảo trì hệ thống
+                                </a>
+                                <a href="@Url.Action("Reports", "Admin")" class="btn btn-success">
+                                    <i class="fas fa-chart-bar"></i> Báo cáo
+                                </a>
+                                <a href="@Url.Action("Settings", "Admin")" class="btn btn-secondary">
+                                    <i class="fas fa-cog"></i> Cài đặt
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông báo hệ thống -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông báo hệ thống</h6>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.PendingRegistrations > 0)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Có @ViewBag.PendingRegistrations đăng ký chờ duyệt
+                        </div>
+                    }
+                    
+                    @if (ViewBag.ExpiredTokens > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Có @ViewBag.ExpiredTokens token hết hạn cần dọn dẹp
+                        </div>
+                    }
+
+                    @if (ViewBag.PendingRegistrations == 0 && ViewBag.ExpiredTokens == 0)
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                            <p>Hệ thống hoạt động bình thường</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Thống kê nhanh -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thống kê nhanh</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Tổng học viên
+                            <span class="badge badge-primary badge-pill">@ViewBag.TotalStudents</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Tổng giáo viên
+                            <span class="badge badge-success badge-pill">@ViewBag.TotalTeachers</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Tổng lớp học
+                            <span class="badge badge-info badge-pill">@ViewBag.TotalClasses</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Chờ duyệt
+                            <span class="badge badge-warning badge-pill">@ViewBag.PendingRegistrations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Có thể thêm JavaScript để load dữ liệu real-time
+        });
+    </script>
+}

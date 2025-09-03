@@ -1,0 +1,86 @@
+@model Application.CM.DTOs.UpdateAttendanceDto
+
+@{
+    ViewData["Title"] = "Sửa điểm danh";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Sửa điểm danh</h6>
+                    <a href="@Url.Action("SessionAttendanceReport", "Teacher", new { sessionId = Model.SessionId })" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditAttendance" method="post">
+                        <input type="hidden" asp-for="AttendanceId" />
+                        <input type="hidden" asp-for="SessionId" />
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Status" class="form-label">Trạng thái điểm danh</label>
+                                    <select asp-for="Status" class="form-control" required>
+                                        <option value="@Domain.CM.Entities.AttendanceStatus.Present">Có mặt</option>
+                                        <option value="@Domain.CM.Entities.AttendanceStatus.Late">Muộn</option>
+                                        <option value="@Domain.CM.Entities.AttendanceStatus.Absent">Vắng</option>
+                                    </select>
+                                    <span asp-validation-for="Status" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Note" class="form-label">Ghi chú</label>
+                                    <textarea asp-for="Note" class="form-control" rows="3" placeholder="Nhập ghi chú (nếu có)"></textarea>
+                                    <span asp-validation-for="Note" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="ReasonForUpdate" class="form-label">Lý do sửa điểm danh</label>
+                            <textarea asp-for="ReasonForUpdate" class="form-control" rows="3" placeholder="Nhập lý do sửa điểm danh (bắt buộc)" required></textarea>
+                            <span asp-validation-for="ReasonForUpdate" class="text-danger"></span>
+                            <small class="form-text text-muted">Vui lòng ghi rõ lý do để đảm bảo tính minh bạch.</small>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Lưu ý:</strong> Việc sửa điểm danh sẽ được ghi lại trong lịch sử hệ thống để đảm bảo tính minh bạch.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("SessionAttendanceReport", "Teacher", new { sessionId = Model.SessionId })" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Validation
+            $('form').on('submit', function(e) {
+                var reason = $('#ReasonForUpdate').val().trim();
+                if (reason === '') {
+                    e.preventDefault();
+                    alert('Vui lòng nhập lý do sửa điểm danh!');
+                    $('#ReasonForUpdate').focus();
+                    return false;
+                }
+            });
+        });
+    </script>
+}
+

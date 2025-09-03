@@ -1,0 +1,51 @@
+@model IEnumerable<Domain.CM.Entities.ClassStudent>
+
+<link rel="stylesheet" href="~/css/teacher/main.css" asp-append-version="true" />
+
+<h2>Học viên trong lớp</h2>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Tên</th>
+                    <th>Email</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var cs in Model)
+            {
+                <tr>
+                    <td>@cs.Student.Name</td>
+                    <td>@cs.Student.Email</td>
+                    <td>@cs.Status</td>
+                    <td class="text-end">
+                        @if (cs.Status == Domain.CM.Entities.ClassStudentStatus.Pending)
+                        {
+                            <form asp-action="ApproveStudent" method="post" class="d-inline">
+                                <input type="hidden" name="classStudentId" value="@cs.Id" />
+                                <button class="btn btn-sm btn-success" type="submit">Duyệt</button>
+                            </form>
+                            <form asp-action="RejectStudent" method="post" class="d-inline">
+                                <input type="hidden" name="classStudentId" value="@cs.Id" />
+                                <button class="btn btn-sm btn-danger" type="submit">Từ chối</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a class="btn btn-secondary mt-2" asp-action="Classes">Quay lại</a>
+
+<script src="~/js/teacher/main.js" asp-append-version="true"></script>

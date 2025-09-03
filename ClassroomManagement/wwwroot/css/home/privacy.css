@@ -1,0 +1,36 @@
+.privacy-hero {
+  background: linear-gradient(90deg, #22c55e, #2563eb);
+  color: #fff;
+  padding: 28px 0;
+  text-align: center;
+}
+.privacy-wrap {
+  margin-top: 16px;
+}
+.privacy-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.privacy-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+.privacy-illustration {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+.privacy-illustration img {
+  width: 100%;
+  display: block;
+}
+@media (max-width: 992px) {
+  .privacy-grid {
+    grid-template-columns: 1fr;
+  }
+}

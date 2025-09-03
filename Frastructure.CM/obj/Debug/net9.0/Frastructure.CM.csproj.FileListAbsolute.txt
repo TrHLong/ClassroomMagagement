@@ -1,0 +1,17 @@
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Frastructure.CM.deps.json
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Frastructure.CM.runtimeconfig.json
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Frastructure.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Frastructure.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Domain.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\bin\Debug\net9.0\Domain.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.csproj.AssemblyReference.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.GeneratedMSBuildEditorConfig.editorconfig
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.AssemblyInfoInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.AssemblyInfo.cs
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.csproj.CoreCompileInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastruc.BB22B4F3.Up2Date
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\refint\Frastructure.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\Frastructure.CM.genruntimeconfig.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Frastructure.CM\obj\Debug\net9.0\ref\Frastructure.CM.dll

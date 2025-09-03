@@ -1,0 +1,107 @@
+@{
+    ViewData["Title"] = "Báo Cáo Chuyên Cần";
+    var classEntity = ViewBag.Class as Domain.CM.Entities.Class;
+    var semesters = ViewBag.Semesters as List<string>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-pie"></i> Báo Cáo Chuyên Cần - @classEntity?.Name
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Chọn kỳ học:</label>
+                                <select id="semesterSelect" class="form-control">
+                                    <option value="">-- Chọn kỳ học --</option>
+                                    @foreach (var semester in semesters)
+                                    {
+                                        <option value="@semester">@semester</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button id="viewClassReport" class="btn btn-primary" disabled>
+                                        <i class="fas fa-chart-line"></i> Xem báo cáo lớp
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div id="reportContent" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <h5><i class="fas fa-info-circle"></i> Thống kê tổng quan</h5>
+                                    <div id="summaryStats"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title">Danh sách học viên</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="studentList"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var selectedSemester = '';
+            var classId = @classEntity?.Id;
+
+            $('#semesterSelect').change(function() {
+                selectedSemester = $(this).val();
+                $('#viewClassReport').prop('disabled', !selectedSemester);
+            });
+
+            $('#viewClassReport').click(function() {
+                if (selectedSemester) {
+                    loadClassAttendanceReport(classId, selectedSemester);
+                }
+            });
+
+            function loadClassAttendanceReport(classId, semester) {
+                $.ajax({
+                    url: '@Url.Action("ClassAttendanceReport")',
+                    type: 'GET',
+                    data: { classId: classId, semester: semester },
+                    success: function(response) {
+                        $('#reportContent').show();
+                        $('#summaryStats').html(response);
+                    },
+                    error: function() {
+                        alert('Có lỗi xảy ra khi tải báo cáo');
+                    }
+                });
+            }
+        });
+    </script>
+}
+

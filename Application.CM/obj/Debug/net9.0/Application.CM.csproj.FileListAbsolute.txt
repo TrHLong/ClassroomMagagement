@@ -1,0 +1,15 @@
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\bin\Debug\net9.0\Application.CM.deps.json
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\bin\Debug\net9.0\Application.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\bin\Debug\net9.0\Application.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\bin\Debug\net9.0\Domain.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\bin\Debug\net9.0\Domain.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.csproj.AssemblyReference.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.GeneratedMSBuildEditorConfig.editorconfig
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.AssemblyInfoInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.AssemblyInfo.cs
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.csproj.CoreCompileInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Applicat.2CDBC046.Up2Date
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\refint\Application.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\Application.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Application.CM\obj\Debug\net9.0\ref\Application.CM.dll

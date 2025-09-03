@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Kết quả xác nhận email";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth/auth.css" />
+}
+
+<div class="confirm-email-result">
+    <div class="confirm-email-card">
+        <div class="card-header text-white text-center">
+            <h4><i class="fas fa-envelope-open"></i> Kết quả xác nhận email</h4>
+        </div>
+        <div class="card-body text-center">
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                    <h5>Thành công!</h5>
+                    <p>@TempData["Message"]</p>
+                </div>
+            }
+            else if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-3"></i>
+                    <h5>Lỗi!</h5>
+                    <p>@TempData["Error"]</p>
+                </div>
+            }
+            
+            <div class="mt-4">
+                <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập ngay
+                </a>
+            </div>
+            
+            <div class="mt-3">
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">
+                    <i class="fas fa-home"></i> Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/auth/auth.js"></script>
+}

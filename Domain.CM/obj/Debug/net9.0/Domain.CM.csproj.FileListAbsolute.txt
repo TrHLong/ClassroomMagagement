@@ -1,0 +1,11 @@
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\bin\Debug\net9.0\Domain.CM.deps.json
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\bin\Debug\net9.0\Domain.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\bin\Debug\net9.0\Domain.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.GeneratedMSBuildEditorConfig.editorconfig
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.AssemblyInfoInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.AssemblyInfo.cs
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.csproj.CoreCompileInputs.cache
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\refint\Domain.CM.dll
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\Domain.CM.pdb
+D:\LEARN\2025-2026(1)\CongNghePhanMem\QLLH\ClassroomManagementWeb\Domain.CM\obj\Debug\net9.0\ref\Domain.CM.dll

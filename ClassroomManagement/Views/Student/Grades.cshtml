@@ -1,0 +1,284 @@
+@model IEnumerable<Domain.CM.Entities.Grade>
+
+@{
+    ViewData["Title"] = "Điểm số của tôi";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">Điểm số của tôi</h1>
+        </div>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng bài tập</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count()</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Điểm trung bình</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(Model.Any() ? Model.Average(g => g.Score).ToString("F2") : "0.00")
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-star fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Điểm cao nhất</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(Model.Any() ? Model.Max(g => g.Score).ToString("F1") : "0.0")
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Nộp muộn</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @Model.Count(g => g.Submission.IsLate)
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng điểm chi tiết -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Chi tiết điểm số</h6>
+                    <div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="exportGrades()">
+                            <i class="fas fa-download"></i> Xuất báo cáo
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Lớp học</th>
+                                        <th>Bài tập</th>
+                                        <th>Điểm</th>
+                                        <th>Lời phê</th>
+                                        <th>Ngày nộp</th>
+                                        <th>Ngày chấm</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var grade in Model.OrderByDescending(g => g.Submission.Assignment.DueAt))
+                                    {
+                                        <tr>
+                                            <td>@(Model.ToList().IndexOf(grade) + 1)</td>
+                                            <td>
+                                                <a href="@Url.Action("ClassDetails", "Student", new { classId = grade.Submission.Assignment.ClassId })">
+                                                    @grade.Submission.Assignment.Class.Name
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("AssignmentDetails", "Student", new { assignmentId = grade.Submission.AssignmentId })">
+                                                    @grade.Submission.Assignment.Title
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-@(grade.Score >= 8m ? "success" : grade.Score >= 6.5m ? "warning" : "danger")">
+                                                    @grade.Score.ToString("F1")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(grade.Comment))
+                                                {
+                                                    <span class="text-muted" title="@grade.Comment">
+                                                        @(grade.Comment.Length > 50 ? grade.Comment.Substring(0, 50) + "..." : grade.Comment)
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Không có</span>
+                                                }
+                                            </td>
+                                            <td>@grade.Submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@grade.GradedAt?.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                @if (grade.Submission.IsLate)
+                                                {
+                                                    <span class="badge badge-warning">Nộp muộn</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-success">Đúng hạn</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-star fa-3x mb-3"></i>
+                            <p>Bạn chưa có điểm số nào</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ điểm -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Biểu đồ điểm số</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="gradeChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Phân tích điểm</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Xuất sắc (8-10)
+                                <span class="badge badge-success badge-pill">
+                                    @Model.Count(g => g.Score >= 8m)
+                                </span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Khá (6.5-7.9)
+                                <span class="badge badge-info badge-pill">
+                                    @Model.Count(g => g.Score >= 6.5m && g.Score < 8m)
+                                </span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Trung bình (5-6.4)
+                                <span class="badge badge-warning badge-pill">
+                                    @Model.Count(g => g.Score >= 5m && g.Score < 6.5m)
+                                </span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Yếu (&lt; 5)
+                                <span class="badge badge-danger badge-pill">
+                                    @Model.Count(g => g.Score < 5m)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function exportGrades() {
+            // Có thể thêm logic để xuất báo cáo điểm
+            alert('Tính năng xuất báo cáo đang được phát triển!');
+        }
+
+        $(document).ready(function() {
+            @if (Model.Any())
+            {
+                <text>
+                // Dữ liệu cho biểu đồ
+                var assignmentTitles = @Html.Raw(Json.Serialize(Model.Select(g => g.Submission.Assignment.Title)));
+                var scores = @Html.Raw(Json.Serialize(Model.Select(g => g.Score)));
+                
+                var ctx = document.getElementById('gradeChart').getContext('2d');
+                var gradeChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: assignmentTitles,
+                        datasets: [{
+                            label: 'Điểm số',
+                            data: scores,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 10
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                </text>
+            }
+        });
+    </script>
+}
